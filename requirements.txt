@@ -1,0 +1,21 @@
+# Core
+fastapi
+uvicorn[standard]
+pydantic
+pydantic-settings
+python-multipart
+# LLM & Embeddings
+google-genai
+
+# Text Processing
+langchain-text-splitters
+
+# Database
+neo4j
+
+# Utilities
+python-dotenv
+jsonschema
+genson
+openai
+tiktoken
