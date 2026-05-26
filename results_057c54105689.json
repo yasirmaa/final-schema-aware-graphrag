@@ -1,0 +1,39 @@
+{
+  "dataset_id": "057c54105689",
+  "total": 2,
+  "succeeded": 2,
+  "failed": 0,
+  "token_summary": {
+    "total_prompt_tokens": 0,
+    "total_completion_tokens": 0,
+    "total_tokens": 0
+  },
+  "results": [
+    {
+      "question": "Apa ibu kota resmi dari negara Italia?",
+      "status": "ok",
+      "response": {
+        "answer": "Ibu kota resmi dari negara Italia adalah Roma.",
+        "vector_enabled": true,
+        "contexts": [
+          "{\"c.commonName\": \"Italy\", \"c.capital\": [\"Rome\"]}"
+        ]
+      }
+    },
+    {
+      "question": "Siapa nama kosmonot Rusia yang dilaporkan meninggal dunia setelah memecahkan rekor tinggal di luar angkasa selama 437 hari?",
+      "status": "ok",
+      "response": {
+        "answer": "Data mengenai kosmonot Rusia yang dilaporkan meninggal dunia setelah memecahkan rekor tinggal di luar angkasa selama 437 hari tidak tersedia di database. \n\nSebagai informasi umum, kosmonot yang terkenal dengan rekor tersebut adalah Valeri Polyakov, yang tinggal di luar angkasa selama 437 hari antara 1994 dan 1995. Namun, untuk informasi terkini mengenai statusnya, Anda mungkin perlu merujuk ke sumber berita terbaru.",
+        "vector_enabled": true,
+        "contexts": [
+          "{\"c.commonName\": \"Russia\", \"score\": 0.5906561613082886}",
+          "{\"c.commonName\": \"Belarus\", \"score\": 0.5735220909118652}",
+          "{\"c.commonName\": \"Antarctica\", \"score\": 0.5724661350250244}",
+          "{\"c.commonName\": \"Bouvet Island\", \"score\": 0.5670008063316345}",
+          "{\"c.commonName\": \"Kazakhstan\", \"score\": 0.560105562210083}"
+        ]
+      }
+    }
+  ]
+}

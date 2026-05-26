@@ -31,7 +31,7 @@ BASE_URL = "http://localhost:8000/api/v1"
 
 QUESTIONS = [
     # negara.json
-    # "Apa ibu kota resmi dari negara Italia?",
+    "Apa ibu kota resmi dari negara Italia?",
     # "Mata uang apa yang digunakan oleh Bhutan, dan apa simbolnya?",
     # "Negara apa saja yang berbatasan langsung dengan Laos?",
     # "Berapa luas wilayah Australia dalam km²?",
@@ -41,10 +41,11 @@ QUESTIONS = [
     # "Negara mana dengan populasi terbesar di antara negara-negara dalam region Americas?",
     # "Jika saya ingin berwisata ke Italia dan ingin membayar menggunakan mata uang yang sama di negara tetangganya, negara mana saja yang bisa saya kunjungi tanpa perlu menukar uang?",
     # "Apakah saya bisa menggunakan Australian Dollar jika berkunjung ke Tuvalu?",
-"populasi antigua berapa sih?",
-"negara mana saja yang menggunakan bahasa inggris?",
-"apa nama mata uang antigua?"
-"negara mana di amerika yang memiliki populasi terkecil?"
+    # "populasi antigua berapa sih?",
+    # "negara mana saja yang menggunakan bahasa inggris?",
+    # "apa nama mata uang antigua?"
+    # "negara mana di amerika yang memiliki populasi terkecil?"
+    
     # tenants.json
     # "Di kavling berapakah tenant Cibus Spesial Geprek berada?",
     # "Jam berapa tenant Dapur Sotome mulai buka dan tutup?",
@@ -68,6 +69,19 @@ QUESTIONS = [
     # "Negara mana yang memiliki jumlah kasus aktif tertinggi dalam dataset ini?",
     # "Berdasarkan rasio kesembuhan terhadap total kasus, negara mana dalam dataset ini yang tampaknya paling berhasil menangani pandemi COVID-19?",
     # "Apakah negara dengan jumlah tes yang sangat sedikit seperti Algeria dan Western Sahara kemungkinan besar mengalami underreporting kasus dibandingkan negara dengan kapasitas testing tinggi seperti Argentina?",
+
+    # news.json
+    "Siapa nama kosmonot Rusia yang dilaporkan meninggal dunia setelah memecahkan rekor tinggal di luar angkasa selama 437 hari?",
+    # "Berapa jumlah dosis vaksin booster spesifik Omicron yang telah dipesan oleh Amerika Serikat untuk musim gugur?",
+    # "Di mana tepatnya jenazah petugas kebersihan berusia 63 tahun ditemukan setelah dilaporkan hilang selama empat hari?",
+    # "Siapa sutradara dari film dokumenter berjudul 'Mija' yang mengangkat kompleksitas kisah anak dari imigran?",
+    # "Berapa banyak berita dalam dataset tersebut yang diklasifikasikan ke dalam kategori 'WORLD NEWS', dan siapa saja penulisnya?",
+    # "Sebutkan jurnalis (authors) yang menulis lebih dari satu artikel pada dataset ini beserta kategori berita yang mereka tulis!",
+    # "Berapa jumlah total artikel yang diterbitkan tepat pada tanggal 21 September 2022, dan apa saja topik utama dari artikel-artikel tersebut?",
+    # "Berita mana yang membahas tentang hukuman berat atau sanksi seumur hidup akibat tindakan kekerasan fisik terhadap petugas di fasilitas transportasi?",
+    # "Temukan artikel yang menyoroti tentang gerakan atau kampanye untuk menentang diskriminasi di sebuah ajang olahraga internasional tingkat dunia.",
+    # "Sebutkan peristiwa-peristiwa dalam berita yang berkaitan dengan ancaman cuaca ekstrem atau badai besar, serta wilayah mana saja yang terdampak.",
+    # "Apa saja insiden protes atau unjuk rasa yang dilatarbelakangi oleh ketidakpuasan terhadap tokoh politik tertentu berdasarkan kumpulan berita tersebut?"
 ]
 
 # ═══════════════════════════════════════════════════════════════

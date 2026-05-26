@@ -239,12 +239,13 @@ def _run_kg_query(
 
 # ── POST /upload ───────────────────────────────────────────────
 
+import json
+from fastapi import HTTPException, UploadFile, File
+from datetime import datetime
+import uuid
+
 @router.post("/upload", response_model=UploadResponse, summary="Upload JSON dataset")
 async def upload_dataset(file: UploadFile = File(...)):
-    """
-    Upload file JSON untuk memulai pipeline Graph RAG.
-    Kembalikan dataset_id yang digunakan di endpoint berikutnya.
-    """
     if not file.filename or not file.filename.endswith(".json"):
         raise HTTPException(status_code=400, detail="Hanya file .json yang diterima.")
 
@@ -252,41 +253,61 @@ async def upload_dataset(file: UploadFile = File(...)):
     if len(content) == 0:
         raise HTTPException(status_code=400, detail="File yang diupload kosong.")
 
+    # 🔥 STEP 1: Coba parse sebagai JSON biasa
     try:
-        json.loads(content)
-    except json.JSONDecodeError as exc:
-        raise HTTPException(status_code=422, detail=f"JSON tidak valid: {exc}")
+        parsed = json.loads(content)
+    except json.JSONDecodeError:
+        # 🔥 STEP 2: Fallback ke NDJSON
+        try:
+            lines = content.decode("utf-8").splitlines()
+            parsed = [json.loads(line) for line in lines if line.strip()]
+        except Exception as exc:
+            raise HTTPException(status_code=422, detail=f"JSON tidak valid: {exc}")
 
+    # 🔥 VALIDASI: pastikan array of object
+    if not isinstance(parsed, list):
+        parsed = [parsed]
+
+    # (optional) validasi isi object
+    for i, item in enumerate(parsed):
+        if not isinstance(item, dict):
+            raise HTTPException(status_code=422, detail=f"Item ke-{i} bukan object JSON")
+
+    # 🔥 STEP 3: Convert kembali ke JSON array (normalized)
+    normalized_content = json.dumps(parsed).encode("utf-8")
+
+    # 🔥 STEP 4: Simpan
     dataset_id  = uuid.uuid4().hex[:12]
     dataset_dir = _upload_dir(dataset_id)
     dataset_dir.mkdir(parents=True, exist_ok=True)
 
-    file_path = dataset_dir / file.filename  # type: ignore[arg-type]
+    file_path = dataset_dir / file.filename
     with open(file_path, "wb") as f:
-        f.write(content)
+        f.write(normalized_content)
 
     _save_meta(dataset_id, {
         "dataset_id":   dataset_id,
         "filename":     file.filename,
-        "file_size":    len(content),
+        "file_size":    len(normalized_content),
         "status":       "uploaded",
         "created_at":   datetime.now().isoformat(),
         "processed_at": None,
-        "normalize":    {},
+        "normalize":    {
+            "converted_from_ndjson": True
+        },
         "mapping_mode": "",
-        # Vector search — diisi saat process
         "index_name":   None,
         "node_label":   None,
     })
 
-    print(f"\n✅ Uploaded: {file.filename}  |  dataset_id={dataset_id}  |  {len(content)} bytes\n")
+    print(f"\n✅ Uploaded & Normalized: {file.filename} | dataset_id={dataset_id}\n")
 
     return UploadResponse(
         dataset_id=dataset_id,
-        filename=file.filename,  # type: ignore[arg-type]
-        file_size=len(content),
+        filename=file.filename,
+        file_size=len(normalized_content),
         status="uploaded",
-        message="File berhasil diupload. Jalankan POST /process/{dataset_id} untuk membangun graph.",
+        message="File berhasil diupload & dinormalisasi ke JSON array.",
     )
 
 
