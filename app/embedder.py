@@ -1,62 +1,72 @@
 """
 app/embedder.py
-Vector Indexer — menambahkan embedding ke node Neo4j yang sudah dibangun GraphBuilder.
+Vector + Fulltext Indexer untuk Neo4j Schema-Aware RAG.
 
-Alur build:
-  1. CREATE VECTOR INDEX IF NOT EXISTS di Neo4j (HNSW, cosine, 1536 dim)
-  2. MATCH semua node main_label
-  3. Build teks representatif per node dari string/array properties
-  4. Batch embed via OpenAI text-embedding-3-small
-  5. Simpan dengan db.create.setNodeVectorProperty() — BUKAN SET biasa
+PERUBAHAN:
+  ISU 8  — EMBED_MODEL / EMBED_DIMENSIONS sebagai satu-satunya sumber kebenaran.
+            nl2cypher.py mengimport dari sini (tidak duplikat lagi).
+  ISU 9  — _embed_batch() return (vectors, tokens)
+  ISU 10 — build_for_mapping() return (vec_idx, ft_idx, label, total, tokens) 5-tuple
+  ISU 11 — embed_query() standalone return (vector, tokens)
+  ISU 12 — _create_fulltext_index() schema-aware (hanya string properties dari mapping)
 
-Catatan:
-  - Hanya main_node yang di-embed (bukan related_nodes seperti Currency, Language)
-  - index_name format: vec_{node_label.lower()}
-  - Untuk multi-entity mapping, embed entity pertama (main entity)
-  - Backward compatible: jika index sudah ada, IF NOT EXISTS skip create
+Alur build (/process):
+  1. CREATE VECTOR INDEX IF NOT EXISTS  (HNSW cosine)
+  2. CREATE FULLTEXT INDEX IF NOT EXISTS (BM25, string props dari mapping)
+  3. Build teks per node dari mapping
+  4. Batch embed via OpenAI
+  5. Simpan via db.create.setNodeVectorProperty()
 """
+
+from __future__ import annotations
 
 import os
 from neo4j import GraphDatabase
 from openai import OpenAI
 
+
 # ─────────────────────────────────────────────────────────────
-# CONSTANTS
+# CANONICAL EMBEDDING CONSTANTS — SATU-SATUNYA SUMBER
+# nl2cypher.py mengimport dari sini:
+#   from app.embedder import EMBED_MODEL, EMBED_DIMENSIONS
 # ─────────────────────────────────────────────────────────────
 
 EMBED_MODEL      = "text-embedding-3-small"
-EMBED_DIMENSIONS = 1536
+EMBED_DIMENSIONS = 1536   # ganti ke 3072 jika pakai text-embedding-3-large
 
 
 # ─────────────────────────────────────────────────────────────
-# STANDALONE UTILITY
+# STANDALONE UTILITIES
 # ─────────────────────────────────────────────────────────────
 
-def embed_query(text: str, api_key: str | None = None) -> list[float]:
+def embed_query(text: str, api_key: str | None = None) -> tuple[list[float], int]:
     """
     Embed satu string query. Lightweight — tidak butuh koneksi Neo4j.
-    Dipakai di routes.py sebelum NL2Cypher dipanggil.
+
+    Returns:
+        (vector, tokens)
+        tokens dari response.usage.total_tokens (ground truth API)
     """
     client = OpenAI(api_key=api_key or os.environ.get("OPENAI_API_KEY"))
     resp   = client.embeddings.create(model=EMBED_MODEL, input=[text])
-    return resp.data[0].embedding
+    return resp.data[0].embedding, resp.usage.total_tokens
 
 
 def resolve_main_cfg(mapping: dict) -> dict:
-    """
-    Ambil main_node config dari mapping (single atau multi-entity).
-    Untuk multi-entity, ambil entity pertama.
-    """
+    """Ambil main_node config dari mapping. Multi-entity → entity pertama."""
     if "entities" in mapping:
         return mapping["entities"][0]["main_node"]
     return mapping["main_node"]
 
 
 def index_name_from_mapping(mapping: dict) -> str:
-    """Hitung index_name dari mapping. Format: vec_{label.lower()}"""
-    main_cfg   = resolve_main_cfg(mapping)
-    node_label = main_cfg["label"]
-    return f"vec_{node_label.lower()}"
+    """Vector index name. Format: vec_{label.lower()}"""
+    return f"vec_{resolve_main_cfg(mapping)['label'].lower()}"
+
+
+def ft_index_name_from_mapping(mapping: dict) -> str:
+    """Fulltext index name. Format: ft_{label.lower()}"""
+    return f"ft_{resolve_main_cfg(mapping)['label'].lower()}"
 
 
 # ─────────────────────────────────────────────────────────────
@@ -65,11 +75,12 @@ def index_name_from_mapping(mapping: dict) -> str:
 
 class VectorIndexer:
     """
-    Menambahkan vector embedding ke node Neo4j yang sudah ada,
-    lalu membuat/memperbarui HNSW vector index di atasnya.
+    Menambahkan vector embedding + fulltext index ke node Neo4j.
 
-    Kompatibel dengan Neo4j 5.11+ (menggunakan db.index.vector.queryNodes)
-    dan 2025.x/2026.x (index otomatis pakai provider vector-3.0).
+    Kompatibel dengan:
+      Neo4j 5.11+    — vector-1.0 provider
+      Neo4j 5.18+    — vector-2.0 provider
+      Neo4j 2025.09+ — vector-3.0 (default, otomatis dipilih)
     """
 
     def __init__(self, uri: str, user: str, password: str, api_key: str | None = None):
@@ -85,30 +96,49 @@ class VectorIndexer:
         self,
         mapping:    dict,
         batch_size: int = 100,
-    ) -> tuple[str, str, int]:
+    ) -> tuple[str, str, str, int, int]:
         """
-        Build embeddings untuk semua main_node dari mapping.
+        Build vector index + fulltext index + embeddings untuk semua main_node.
 
-        Return: (index_name, node_label, total_embedded)
+        Returns:
+            (vec_index_name, ft_index_name, node_label, total_embedded, total_tokens)
+
+            vec_index_name  — nama vector index (untuk semantic query)
+            ft_index_name   — nama fulltext index (kosong jika tidak ada string prop)
+            node_label      — label Neo4j yang diindex
+            total_embedded  — jumlah node berhasil di-embed
+            total_tokens    — total embedding API tokens (ground truth)
         """
-        main_cfg   = resolve_main_cfg(mapping)
-        node_label = main_cfg["label"]
-        idx_name   = f"vec_{node_label.lower()}"
+        main_cfg     = resolve_main_cfg(mapping)
+        node_label   = main_cfg["label"]
+        vec_idx_name = f"vec_{node_label.lower()}"
+        ft_idx_name  = f"ft_{node_label.lower()}"
 
-        print(f"🧠 VectorIndexer: (:{node_label}) → index '{idx_name}'")
+        print(f"🧠 VectorIndexer: (:{node_label})")
+        print(f"   Vector index  : {vec_idx_name}")
+        print(f"   Fulltext index: {ft_idx_name}")
 
-        self._create_vector_index(node_label, idx_name)
-        total = self._embed_and_store(node_label, main_cfg, idx_name, batch_size)
+        # Step A: Vector index
+        self._create_vector_index(node_label, vec_idx_name)
 
-        return idx_name, node_label, total
+        # Step B: Fulltext index (schema-aware)
+        string_props = self._get_string_properties(main_cfg)
+        if string_props:
+            self._create_fulltext_index(node_label, ft_idx_name, string_props)
+        else:
+            print("  ⚠️  Tidak ada string property, fulltext index dilewati.")
+            ft_idx_name = ""
 
-    # ── Step A: Buat vector index ─────────────────────────────
+        # Step C: Embed + simpan
+        total_embedded, total_tokens = self._embed_and_store(
+            node_label, main_cfg, vec_idx_name, batch_size
+        )
+
+        return vec_idx_name, ft_idx_name, node_label, total_embedded, total_tokens
+
+    # ── Step A ────────────────────────────────────────────────
 
     def _create_vector_index(self, node_label: str, index_name: str) -> None:
-        """
-        Buat vector index HNSW dengan IF NOT EXISTS.
-        Neo4j 2025.09+ otomatis pakai provider vector-3.0.
-        """
         cypher = f"""
             CREATE VECTOR INDEX `{index_name}` IF NOT EXISTS
             FOR (n:{node_label}) ON (n.embedding)
@@ -120,59 +150,75 @@ class VectorIndexer:
             }}
         """
         with self.driver.session() as s:
-            s.run(cypher) # type: ignore
-        print(f"  ✅ Vector index '{index_name}' siap (:{node_label})")
+            s.run(cypher)  # type: ignore
+        print(f"  ✅ Vector index '{index_name}' siap (dim={EMBED_DIMENSIONS})")
 
-    # ── Step B: Build teks per node ───────────────────────────
+    # ── Step B ────────────────────────────────────────────────
+
+    def _get_string_properties(self, main_cfg: dict) -> list[str]:
+        """Schema-aware: hanya string-type properties untuk BM25."""
+        result: list[str] = []
+        id_prop = main_cfg.get("identifier_property", "")
+        if id_prop:
+            result.append(id_prop)
+        for p in main_cfg.get("properties", []):
+            name = p["property_name"]
+            if p.get("type", "string") in ("string", "text") and name != id_prop:
+                result.append(name)
+        return result
+
+    def _create_fulltext_index(
+        self,
+        node_label:   str,
+        index_name:   str,
+        string_props: list[str],
+    ) -> None:
+        props_str = ", ".join(f"n.{p}" for p in string_props)
+        cypher    = f"""
+            CREATE FULLTEXT INDEX `{index_name}` IF NOT EXISTS
+            FOR (n:{node_label})
+            ON EACH [{props_str}]
+        """
+        with self.driver.session() as s:
+            s.run(cypher)  # type: ignore
+        print(f"  ✅ Fulltext index '{index_name}' siap — props: {string_props}")
+
+    # ── Step C ────────────────────────────────────────────────
 
     def _build_text(self, node_props: dict, main_cfg: dict) -> str:
-        """
-        Gabungkan semua string/array property menjadi satu teks semantik.
-        Format: "NilaiIdentifier | prop2: val | prop3: a, b, c"
-
-        Strategi:
-        - Identifier selalu di depan (paling penting)
-        - String props: "propName: value"
-        - Array props:  "propName: val1, val2"
-        - Number/bool props: dilewati (tidak berguna untuk semantic search)
-        """
+        """Konversi node properties → teks semantik."""
         id_prop = main_cfg.get("identifier_property", "name")
-        parts   = []
+        parts: list[str] = []
 
-        # Identifier selalu pertama
         id_val = node_props.get(id_prop)
         if id_val is not None:
             parts.append(str(id_val))
 
         for p in main_cfg.get("properties", []):
-            prop_name = p["property_name"]
-            prop_type = p.get("type", "string")
-
-            if prop_name == id_prop:
-                continue   # sudah ditambahkan
-
-            val = node_props.get(prop_name)
+            name = p["property_name"]
+            ptype = p.get("type", "string")
+            if name == id_prop:
+                continue
+            val = node_props.get(name)
             if val is None:
                 continue
-
-            if prop_type in ("string", "text") and isinstance(val, str) and val.strip():
-                parts.append(f"{prop_name}: {val}")
-
-            elif prop_type in ("array", "list") and isinstance(val, list):
+            if ptype in ("string", "text") and isinstance(val, str) and val.strip():
+                parts.append(f"{name}: {val}")
+            elif ptype in ("array", "list") and isinstance(val, list):
                 items = [str(v) for v in val if v is not None and str(v).strip()]
                 if items:
-                    parts.append(f"{prop_name}: {', '.join(items)}")
+                    parts.append(f"{name}: {', '.join(items)}")
 
         return " | ".join(parts) if parts else "unknown"
 
-    # ── Step C: Embed batch ───────────────────────────────────
-
-    def _embed_batch(self, texts: list[str]) -> list[list[float]]:
-        """Batch embedding via OpenAI API."""
-        resp = self.client.embeddings.create(model=EMBED_MODEL, input=texts)
-        return [item.embedding for item in resp.data]
-
-    # ── Step D: Embed + simpan ke Neo4j ──────────────────────
+    def _embed_batch(self, texts: list[str]) -> tuple[list[list[float]], int]:
+        """
+        Batch embedding via OpenAI API.
+        Returns (vectors, tokens) — tokens ground truth dari response.usage.
+        """
+        resp        = self.client.embeddings.create(model=EMBED_MODEL, input=texts)
+        sorted_data = sorted(resp.data, key=lambda e: e.index)
+        return [item.embedding for item in sorted_data], resp.usage.total_tokens
 
     def _embed_and_store(
         self,
@@ -180,79 +226,73 @@ class VectorIndexer:
         main_cfg:    dict,
         index_name:  str,
         batch_size:  int,
-    ) -> int:
+    ) -> tuple[int, int]:
         """
-        Baca semua node, embed per batch, simpan embedding ke Neo4j.
-        Menggunakan db.create.setNodeVectorProperty() — wajib, bukan SET.
+        Embed semua node + simpan ke Neo4j via setNodeVectorProperty.
+        Returns (total_stored, total_tokens).
         """
         id_prop = main_cfg.get("identifier_property", "name")
 
-        # Ambil semua node
         with self.driver.session() as s:
-            result = s.run(f"MATCH (n:{node_label}) RETURN n") # type: ignore
+            result = s.run(f"MATCH (n:{node_label}) RETURN n")  # type: ignore
             nodes  = [dict(r["n"]) for r in result]
 
         if not nodes:
-            print(f"  ⚠️  Tidak ada node (:{node_label}) ditemukan, skip embedding.")
-            return 0
+            print(f"  ⚠️  Tidak ada node (:{node_label}), skip.")
+            return 0, 0
 
         print(f"  📋 {len(nodes)} node akan di-embed (batch_size={batch_size})...")
         total_stored = 0
+        total_tokens = 0
 
         for i in range(0, len(nodes), batch_size):
             batch = nodes[i: i + batch_size]
             texts = [self._build_text(n, main_cfg) for n in batch]
 
             try:
-                embeddings = self._embed_batch(texts)
+                embeddings, batch_tokens = self._embed_batch(texts)
             except Exception as e:
-                print(f"  ⚠️  Batch {i // batch_size + 1} embed gagal: {e}")
+                print(f"  ⚠️  Batch {i // batch_size + 1} gagal: {e}")
                 continue
 
+            total_tokens += batch_tokens
+
             with self.driver.session() as s:
-                for node_props, embedding in zip(batch, embeddings):
-                    # Tentukan property untuk MATCH — id_prop atau _mergeKey sebagai fallback
+                for node_props, emb in zip(batch, embeddings):
                     node_id = node_props.get(id_prop)
                     if node_id is not None:
-                        match_prop  = id_prop
-                        match_value = node_id
+                        match_prop, match_value = id_prop, node_id
                     else:
-                        merge_key = node_props.get("_mergeKey")
-                        if merge_key is None:
-                            continue   # tidak bisa di-match, skip
-                        match_prop  = "_mergeKey"
-                        match_value = merge_key
-
+                        mk = node_props.get("_mergeKey")
+                        if mk is None:
+                            continue
+                        match_prop, match_value = "_mergeKey", mk
                     try:
                         s.run(
                             f"MATCH (n:{node_label} {{{match_prop}: $val}}) "
-                            f"CALL db.create.setNodeVectorProperty(n, 'embedding', $emb)", # type: ignore
-                            val=match_value,
-                            emb=embedding,
+                            f"CALL db.create.setNodeVectorProperty(n, 'embedding', $emb)",  # type: ignore
+                            val=match_value, emb=emb,
                         )
                     except Exception as e:
-                        print(f"  ⚠️  Gagal simpan embedding node {match_value}: {e}")
+                        print(f"  ⚠️  Gagal simpan embedding {match_value}: {e}")
 
             total_stored += len(batch)
-            print(f"    ↳ {total_stored}/{len(nodes)} embedded")
+            print(f"    ↳ {total_stored}/{len(nodes)} | tokens batch: {batch_tokens}")
 
-        print(f"  ✅ Embedding selesai: {total_stored} node → index '{index_name}'")
-        return total_stored
+        print(f"  ✅ Selesai: {total_stored} node | total tokens: {total_tokens}")
+        return total_stored, total_tokens
 
-    # ── Utility ───────────────────────────────────────────────
+    # ── Utilities ─────────────────────────────────────────────
 
     def index_exists(self, index_name: str) -> bool:
-        """Cek apakah vector index sudah ada di Neo4j."""
         with self.driver.session() as s:
-            result = s.run(
-                "SHOW VECTOR INDEXES YIELD name "
-                "WHERE name = $name RETURN count(*) AS c",
-                name=index_name,
+            r = s.run(
+                "SHOW VECTOR INDEXES YIELD name WHERE name = $n RETURN count(*) AS c",
+                n=index_name,
             )
-            return result.single()["c"] > 0  # type: ignore[index]
+            return r.single()["c"] > 0  # type: ignore
 
     def drop_index(self, index_name: str) -> None:
-        """Hapus vector index (untuk testing / rebuild)."""
         with self.driver.session() as s:
-            s.run(f"DROP INDEX `{index_name}` IF EXISTS") # type: ignore
+            s.run(f"DROP INDEX `{index_name}` IF EXISTS")  # type: ignore
         print(f"  🗑️  Index '{index_name}' dihapus.")

@@ -1,0 +1,9 @@
+{
+  "warnings": [
+    "Field non-list ['status', 'message', 'data'] disimpan di _meta.extra_fields.",
+    "Input single object dict, dibungkus jadi list."
+  ],
+  "extra_fields": {},
+  "total_lists": 1,
+  "total_records": 1
+}

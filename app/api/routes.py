@@ -1,25 +1,30 @@
 """
 app/api/routes.py
-Graph RAG — FastAPI route definitions.
-
-Pola mengikuti Hybrid RAG:
-  - File upload disimpan ke disk  (UPLOAD_DIR / dataset_id / filename)
-  - Mapping disimpan ke disk      (MAPPINGS_DIR / dataset_id_mapping.json)
-  - Meta/status disimpan ke disk  (META_DIR / dataset_id_meta.json)
+Graph RAG — Schema-Aware Adaptive Retrieval.
 
 Endpoints:
-    POST   /upload                  — Upload JSON dataset → dataset_id
-    POST   /process/{dataset_id}    — Normalize + mapping + build graph + embed
-    POST   /query                   — Natural language query via NL2Cypher + vector
-    GET    /dataset/{dataset_id}    — Info + mapping dataset
-    GET    /datasets                — List semua dataset
-    DELETE /dataset/{dataset_id}    — Hapus dataset dari disk
+    POST   /upload               — Upload JSON dataset → dataset_id
+    POST   /process/{dataset_id} — Normalize + mapping + graph + embed + fulltext
+    POST   /query                — NL query via NL2Cypher + Adaptive Retrieval
+    GET    /dataset/{dataset_id} — Info + mapping dataset
+    GET    /datasets             — List semua dataset
+    DELETE /dataset/{dataset_id} — Hapus dari disk
 
-[v2] Perubahan:
-  - process_dataset: tambah Step 5.5 — build vector embeddings setelah graph
-  - Meta menyimpan index_name + node_label untuk dipakai saat query
-  - _run_kg_query: terima index_name + node_label, pass ke NL2CypherEngine
-  - query_dataset: load index_name/node_label dari meta, pass ke engine
+PERUBAHAN (semua ISU diselesaikan):
+  ISU 1  — generate_graph_mapping() di-unpack sebagai (mapping, token_usage)
+  ISU 2  — Hapus duplicate imports dalam body upload_dataset
+  ISU 3  — Semua endpoint pakai QueryResponse (bukan QueryResponseV2)
+  ISU 4  — _run_kg_query capture embedding_tokens dari engine.token_history
+  ISU 10 — build_for_mapping() di-unpack 5-tuple:
+            (vec_idx, ft_idx, label, total, tokens)
+
+TOKEN TRACKING (semua dari response.usage — ground truth API):
+  /process → MappingStatus.mapping_tokens     (LLM generate mapping)
+           → EmbedStatus.embedding_tokens     (embed semua nodes)
+  /query   → TokenUsage.embedding_tokens      (embed satu query)
+           → TokenUsage.prompt_tokens         (Σ LLM prompt semua steps)
+           → TokenUsage.completion_tokens     (Σ LLM completion)
+           → TokenUsage.total_tokens          = semua di atas
 """
 
 from __future__ import annotations
@@ -48,7 +53,7 @@ from app.models.schemas import (
     ProcessResponse,
     QueryRequest,
     QueryResponse,
-    QueryResponseV2,
+    TokenUsage,
     UploadResponse,
 )
 
@@ -130,8 +135,7 @@ def _count_neo4j() -> tuple[int, int]:
     try:
         from neo4j import GraphDatabase
         driver = GraphDatabase.driver(
-            settings.NEO4J_URI,
-            auth=(settings.NEO4J_USER, settings.NEO4J_PASSWORD),
+            settings.NEO4J_URI, auth=(settings.NEO4J_USER, settings.NEO4J_PASSWORD)
         )
         with driver.session() as session:
             nodes = session.run("MATCH (n) RETURN count(n) AS c").single()["c"]  # type: ignore
@@ -143,6 +147,7 @@ def _count_neo4j() -> tuple[int, int]:
 
 
 def _build_schema_str(mapping: dict) -> str:
+    """Konversi mapping (single atau multi-entity) ke teks schema."""
     from app.nl2cypher         import build_graph_schema_str
     from app.mapping_generator import is_multi_mapping
 
@@ -175,20 +180,29 @@ def _build_schema_str(mapping: dict) -> str:
 
 
 def _run_kg_query(
-    mapping:    dict,
-    query:      str,
-    index_name: str | None = None,
-    node_label: str | None = None,
-) -> tuple[str, str, dict, list, bool]:
+    mapping:        dict,
+    query:          str,
+    vec_index_name: str | None = None,
+    ft_index_name:  str | None = None,
+    node_label:     str | None = None,
+) -> tuple[str, str, dict, list, str]:
     """
-    Jalankan NL query ke Neo4j melalui NL2CypherEngine.
+    Jalankan NL query ke Neo4j via NL2CypherEngine.
 
-    Jika index_name dan node_label tersedia, engine akan:
-    - Embed query sebelum generate Cypher
-    - Inject $query_embedding + $index_name sebagai Cypher params
-    - LLM memutuskan sendiri apakah pakai vector search atau Cypher biasa
+    Engine dengan adaptive retrieval:
+      - Embed query jika vec_index_name tersedia (token di-track)
+      - LLM pilih strategi: structural / vector / fulltext / hybrid
+      - Execute + synthesize
 
-    Return: (answer_str, cypher_str, token_dict, contexts_list, vector_enabled)
+    Returns:
+        (answer, cypher_str, token_dict, contexts, search_mode)
+
+        token_dict = {
+          "prompt_tokens":     int,  — Σ LLM (ground truth)
+          "completion_tokens": int,
+          "embedding_tokens":  int,  — embed query (ground truth)   ← ISU 4
+          "total_tokens":      int,
+        }
     """
     from app.nl2cypher import NL2CypherEngine
 
@@ -198,8 +212,8 @@ def _run_kg_query(
         neo4j_password=settings.NEO4J_PASSWORD,
         mapping=mapping,
         api_key=settings.OPENAI_API_KEY,
-        # Vector search — None jika index belum dibangun
-        index_name=index_name,
+        vec_index_name=vec_index_name,
+        ft_index_name=ft_index_name,
         node_label=node_label,
     )
     engine.schema_str = _build_schema_str(mapping)
@@ -208,7 +222,6 @@ def _run_kg_query(
         buf = StringIO()
         with redirect_stdout(buf):
             result = engine.query(query)
-
         verbose_log = buf.getvalue().strip()
         if verbose_log:
             print(verbose_log)
@@ -216,21 +229,25 @@ def _run_kg_query(
         engine.close()
 
     if isinstance(result, dict):
-        answer         = result.get("answer", "")
-        cypher         = result.get("cypher_query", "")
-        tokens         = result.get("tokens", {
-            "prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0,
+        answer      = result.get("answer", "")
+        cypher      = result.get("cypher_query", "")
+        tokens      = result.get("tokens", {
+            "prompt_tokens": 0, "completion_tokens": 0,
+            "embedding_tokens": 0, "total_tokens": 0,
         })
-        contexts       = result.get("contexts", [])
-        vector_enabled = result.get("vector_enabled", False)
+        contexts    = result.get("contexts", [])
+        search_mode = result.get("search_mode", "structural")
     else:
-        answer         = str(result) if result else "(no answer)"
-        cypher         = ""
-        tokens         = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
-        contexts       = []
-        vector_enabled = False
+        answer      = str(result) if result else "(no answer)"
+        cypher      = ""
+        tokens      = {
+            "prompt_tokens": 0, "completion_tokens": 0,
+            "embedding_tokens": 0, "total_tokens": 0,
+        }
+        contexts    = []
+        search_mode = "structural"
 
-    return answer.strip(), cypher, tokens, contexts, vector_enabled
+    return answer.strip(), cypher, tokens, contexts, search_mode
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -239,13 +256,13 @@ def _run_kg_query(
 
 # ── POST /upload ───────────────────────────────────────────────
 
-import json
-from fastapi import HTTPException, UploadFile, File
-from datetime import datetime
-import uuid
-
 @router.post("/upload", response_model=UploadResponse, summary="Upload JSON dataset")
 async def upload_dataset(file: UploadFile = File(...)):
+    """
+    Upload file JSON. Mendukung JSON array biasa dan NDJSON (satu objek per baris).
+    File dinormalisasi ke JSON array sebelum disimpan.
+    """
+    # ISU 2: semua import sudah di top-level, tidak ada duplikat di sini
     if not file.filename or not file.filename.endswith(".json"):
         raise HTTPException(status_code=400, detail="Hanya file .json yang diterima.")
 
@@ -253,61 +270,57 @@ async def upload_dataset(file: UploadFile = File(...)):
     if len(content) == 0:
         raise HTTPException(status_code=400, detail="File yang diupload kosong.")
 
-    # 🔥 STEP 1: Coba parse sebagai JSON biasa
+    # Coba parse JSON biasa dulu
     try:
         parsed = json.loads(content)
     except json.JSONDecodeError:
-        # 🔥 STEP 2: Fallback ke NDJSON
+        # Fallback: NDJSON (satu objek per baris)
         try:
-            lines = content.decode("utf-8").splitlines()
+            lines  = content.decode("utf-8").splitlines()
             parsed = [json.loads(line) for line in lines if line.strip()]
         except Exception as exc:
             raise HTTPException(status_code=422, detail=f"JSON tidak valid: {exc}")
 
-    # 🔥 VALIDASI: pastikan array of object
+    # Normalisasi ke list
     if not isinstance(parsed, list):
         parsed = [parsed]
 
-    # (optional) validasi isi object
     for i, item in enumerate(parsed):
         if not isinstance(item, dict):
             raise HTTPException(status_code=422, detail=f"Item ke-{i} bukan object JSON")
 
-    # 🔥 STEP 3: Convert kembali ke JSON array (normalized)
     normalized_content = json.dumps(parsed).encode("utf-8")
 
-    # 🔥 STEP 4: Simpan
     dataset_id  = uuid.uuid4().hex[:12]
     dataset_dir = _upload_dir(dataset_id)
     dataset_dir.mkdir(parents=True, exist_ok=True)
 
-    file_path = dataset_dir / file.filename
+    file_path = dataset_dir / file.filename  # type: ignore[arg-type]
     with open(file_path, "wb") as f:
         f.write(normalized_content)
 
     _save_meta(dataset_id, {
-        "dataset_id":   dataset_id,
-        "filename":     file.filename,
-        "file_size":    len(normalized_content),
-        "status":       "uploaded",
-        "created_at":   datetime.now().isoformat(),
-        "processed_at": None,
-        "normalize":    {
-            "converted_from_ndjson": True
-        },
-        "mapping_mode": "",
-        "index_name":   None,
-        "node_label":   None,
+        "dataset_id":      dataset_id,
+        "filename":        file.filename,
+        "file_size":       len(normalized_content),
+        "status":          "uploaded",
+        "created_at":      datetime.now().isoformat(),
+        "processed_at":    None,
+        "normalize":       {"converted_from_ndjson": not content.startswith(b"[")},
+        "mapping_mode":    "",
+        "vec_index_name":  None,
+        "ft_index_name":   None,
+        "node_label":      None,
     })
 
-    print(f"\n✅ Uploaded & Normalized: {file.filename} | dataset_id={dataset_id}\n")
+    print(f"\n✅ Uploaded: {file.filename} | dataset_id={dataset_id} | {len(normalized_content)} bytes\n")
 
     return UploadResponse(
         dataset_id=dataset_id,
-        filename=file.filename,
+        filename=file.filename,  # type: ignore[arg-type]
         file_size=len(normalized_content),
         status="uploaded",
-        message="File berhasil diupload & dinormalisasi ke JSON array.",
+        message="File berhasil diupload. Jalankan POST /process/{dataset_id}.",
     )
 
 
@@ -316,33 +329,33 @@ async def upload_dataset(file: UploadFile = File(...)):
 @router.post(
     "/process/{dataset_id}",
     response_model=ProcessResponse,
-    summary="Normalize + generate mapping + build graph + embed vectors",
+    summary="Normalize + mapping + graph + vector/fulltext index",
 )
-async def process_dataset(dataset_id: str, req: ProcessRequest = ProcessRequest()): # type: ignore
+async def process_dataset(dataset_id: str, req: ProcessRequest = ProcessRequest()):  # type: ignore
     """
-    Menjalankan full pipeline:
+    Full pipeline:
+      1. Normalize — JSON → flat lists
+      2. Extract schema — skema per list
+      3. Generate mapping — via LLM (token di-track)
+      4. Build Knowledge Graph — di Neo4j
+      5. Build indexes — vector (HNSW) + fulltext (BM25) + embed nodes
 
-    1. **Normalize** — JSON mentah → flat lists
-    2. **Extract schema** — skema per list
-    3. **Generate mapping** — via LLM (atau pakai mapping_override)
-    4. **Build Knowledge Graph** — di Neo4j (lewati jika rebuild_graph=false)
-    5. **Build Vector Embeddings** — embed main_node + buat HNSW index (jika build_vectors=true)
-
-    build_vectors=false akan skip step embedding (pakai index yang sudah ada).
-    rebuild_graph=false + build_vectors=true: hanya rebuild embeddings tanpa rebuild graph.
+    build_vectors=false → skip step 5 (pakai index yang sudah ada).
+    rebuild_graph=false → skip step 4 (reuse graph yang ada).
     """
     meta    = _load_meta(dataset_id)
     t_start = time.time()
 
-    # ── Step 1+2: Load + Normalize + Schema ───────────────────
+    # ── Step 1+2: Normalize + Schema ──────────────────────────
     normalize_status: NormalizeStatus
 
     try:
         from app.normalizer import process as normalize_and_schema
 
-        json_data                  = _load_json_file(dataset_id)
-        normalized_root, schemas   = normalize_and_schema(json_data, save_dir=_upload_dir(dataset_id))
-
+        json_data                = _load_json_file(dataset_id)
+        normalized_root, schemas = normalize_and_schema(
+            json_data, save_dir=_upload_dir(dataset_id)
+        )
         pipeline_meta = normalized_root.get("_meta", {})
         data_keys     = [k for k in normalized_root if k != "_meta"]
 
@@ -352,7 +365,7 @@ async def process_dataset(dataset_id: str, req: ProcessRequest = ProcessRequest(
             total_records = pipeline_meta.get("total_records", 0),
             lists         = {k: len(normalized_root[k]) for k in data_keys},
             warnings      = pipeline_meta.get("warnings", []),
-            message       = f"{len(data_keys)} list, {pipeline_meta.get('total_records', 0)} total records.",
+            message       = f"{len(data_keys)} list, {pipeline_meta.get('total_records', 0)} records.",
         )
         print(f"✅ Normalize | {len(data_keys)} lists | dataset={dataset_id}")
 
@@ -365,6 +378,10 @@ async def process_dataset(dataset_id: str, req: ProcessRequest = ProcessRequest(
 
     # ── Step 3: Mapping ────────────────────────────────────────
     mapping_status: MappingStatus
+    mapping_token_usage: dict = {
+        "prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0,
+        "model": "", "source": "",
+    }
 
     try:
         from app.mapping_generator import (
@@ -374,15 +391,22 @@ async def process_dataset(dataset_id: str, req: ProcessRequest = ProcessRequest(
         )
 
         if req.mapping_override:
-            mapping  = req.mapping_override
-            warnings = validate_mapping(mapping)
-            source   = "override"
+            mapping              = req.mapping_override
+            warnings             = validate_mapping(mapping)
+            source               = "override"
+            mapping_token_usage["source"] = "override"
+
         elif _mapping_path(dataset_id).exists():
-            mapping  = _load_mapping(dataset_id)
-            warnings = []
-            source   = "cached"
+            mapping              = _load_mapping(dataset_id)
+            warnings             = []
+            source               = "cached"
+            mapping_token_usage["source"] = "cached"
+
         else:
-            mapping  = generate_graph_mapping(schemas, api_key=settings.OPENAI_API_KEY)
+            # ISU 1: unpack (mapping, token_usage) — bukan hanya mapping
+            mapping, mapping_token_usage = generate_graph_mapping(
+                schemas, api_key=settings.OPENAI_API_KEY
+            )
             warnings = validate_mapping(mapping)
             source   = "llm"
 
@@ -390,6 +414,7 @@ async def process_dataset(dataset_id: str, req: ProcessRequest = ProcessRequest(
             json.dump(mapping, f, indent=2)
 
         mode = "multi-entity" if is_multi_mapping(mapping) else "single-entity"
+        map_tokens = mapping_token_usage.get("total_tokens", 0)
 
         if is_multi_mapping(mapping):
             mapping_status = MappingStatus(
@@ -400,6 +425,7 @@ async def process_dataset(dataset_id: str, req: ProcessRequest = ProcessRequest(
                 cross_relations = len(mapping.get("cross_relations", [])),
                 warnings        = warnings,
                 message         = f"Mapping [{mode}] dari sumber: {source}.",
+                mapping_tokens  = map_tokens,
             )
         else:
             mapping_status = MappingStatus(
@@ -410,9 +436,10 @@ async def process_dataset(dataset_id: str, req: ProcessRequest = ProcessRequest(
                 related_nodes = len(mapping.get("related_nodes", [])),
                 warnings      = warnings,
                 message       = f"Mapping [{mode}] dari sumber: {source}.",
+                mapping_tokens = map_tokens,
             )
 
-        print(f"✅ Mapping  | {mode} | source={source} | dataset={dataset_id}")
+        print(f"✅ Mapping  | {mode} | source={source} | tokens={map_tokens} | dataset={dataset_id}")
         for w in warnings:
             print(f"  ⚠️  {w}")
 
@@ -431,9 +458,7 @@ async def process_dataset(dataset_id: str, req: ProcessRequest = ProcessRequest(
             from app.graph_builder import GraphBuilder
 
             builder = GraphBuilder(
-                settings.NEO4J_URI,
-                settings.NEO4J_USER,
-                settings.NEO4J_PASSWORD,
+                settings.NEO4J_URI, settings.NEO4J_USER, settings.NEO4J_PASSWORD
             )
             builder.build(normalized_root, mapping, clear_first=True)
             builder.close()
@@ -444,7 +469,7 @@ async def process_dataset(dataset_id: str, req: ProcessRequest = ProcessRequest(
                 rebuilt             = True,
                 total_nodes         = nodes,
                 total_relationships = rels,
-                message             = f"Graph berhasil dibangun: {nodes} nodes, {rels} relationships.",
+                message             = f"Graph: {nodes} nodes, {rels} relationships.",
             )
             print(f"✅ KG       | {nodes} nodes | {rels} rels | dataset={dataset_id}")
 
@@ -463,38 +488,51 @@ async def process_dataset(dataset_id: str, req: ProcessRequest = ProcessRequest(
         )
         print(f"⏭️  KG       | skipped | dataset={dataset_id}")
 
-    # ── Step 5.5: Build Vector Embeddings ─────────────────────
+    # ── Step 5: Build Vector + Fulltext Index + Embed ─────────
     embed_status: EmbedStatus
-    index_name:   str | None = meta.get("index_name")   # pakai yg sudah ada jika skip
-    node_label:   str | None = meta.get("node_label")
+
+    # Ambil nilai lama dari meta sebagai fallback jika skip
+    vec_index_name: str | None = meta.get("vec_index_name")
+    ft_index_name:  str | None = meta.get("ft_index_name")
+    node_label:     str | None = meta.get("node_label")
 
     if req.build_vectors and graph_status.status in ("success", "skipped"):
         try:
             from app.embedder import VectorIndexer
 
-            indexer            = VectorIndexer(
+            indexer = VectorIndexer(
                 settings.NEO4J_URI,
                 settings.NEO4J_USER,
                 settings.NEO4J_PASSWORD,
                 api_key=settings.OPENAI_API_KEY,
             )
-            idx_name, lbl, total = indexer.build_for_mapping(mapping)
+            # ISU 10: unpack 5-tuple (vec_idx, ft_idx, label, total, tokens)
+            vec_idx, ft_idx, lbl, total_embedded, emb_tokens = indexer.build_for_mapping(mapping)
             indexer.close()
 
-            index_name = idx_name
-            node_label = lbl
+            vec_index_name = vec_idx
+            ft_index_name  = ft_idx or None   # simpan None jika tidak ada string prop
+            node_label     = lbl
 
             embed_status = EmbedStatus(
-                status         = "success",
-                node_label     = lbl,
-                index_name     = idx_name,
-                total_embedded = total,
-                message        = f"{total} node (:{lbl}) di-embed ke index '{idx_name}'.",
+                status           = "success",
+                node_label       = lbl,
+                vec_index_name   = vec_idx,
+                ft_index_name    = ft_idx,
+                total_embedded   = total_embedded,
+                embedding_tokens = emb_tokens,
+                message          = (
+                    f"{total_embedded} node (:{lbl}) di-embed. "
+                    f"Vector: '{vec_idx}', Fulltext: '{ft_idx or 'N/A'}'."
+                ),
             )
-            print(f"✅ Embed    | {total} nodes | index={idx_name} | dataset={dataset_id}")
+            print(
+                f"✅ Embed    | {total_embedded} nodes | "
+                f"vec={vec_idx} | ft={ft_idx or 'N/A'} | "
+                f"tokens={emb_tokens} | dataset={dataset_id}"
+            )
 
         except Exception as exc:
-            # Jangan hard-fail — graph tetap bisa di-query tanpa vector
             embed_status = EmbedStatus(
                 status  = "failed",
                 message = f"Build embedding gagal: {exc}",
@@ -509,19 +547,21 @@ async def process_dataset(dataset_id: str, req: ProcessRequest = ProcessRequest(
         print(f"⏭️  Embed    | skipped (graph failed) | dataset={dataset_id}")
 
     else:
-        # build_vectors=False — pakai index yang sudah ada (jika ada)
+        # build_vectors=False — tampilkan info index yang sudah ada
         embed_status = EmbedStatus(
-            status     = "skipped",
-            node_label = node_label or "",
-            index_name = index_name or "",
-            message    = (
-                f"Embedding dilewati (build_vectors=false). "
-                f"Index aktif: '{index_name or 'tidak ada'}'."
+            status         = "skipped",
+            node_label     = node_label or "",
+            vec_index_name = vec_index_name or "",
+            ft_index_name  = ft_index_name  or "",
+            message        = (
+                f"Embedding dilewati. "
+                f"Index aktif: vec='{vec_index_name or 'tidak ada'}', "
+                f"ft='{ft_index_name or 'tidak ada'}'."
             ),
         )
-        print(f"⏭️  Embed    | skipped | index={index_name} | dataset={dataset_id}")
+        print(f"⏭️  Embed    | skipped | vec={vec_index_name} | ft={ft_index_name} | dataset={dataset_id}")
 
-    # ── Tentukan overall status ────────────────────────────────
+    # ── Overall status ─────────────────────────────────────────
     graph_ok   = graph_status.status in ("success", "skipped")
     mapping_ok = mapping_status.status == "success"
     embed_ok   = embed_status.status   in ("success", "skipped")
@@ -531,7 +571,7 @@ async def process_dataset(dataset_id: str, req: ProcessRequest = ProcessRequest(
         msg     = "Pipeline selesai. Siap di-query via POST /query."
     elif mapping_ok and graph_ok:
         overall = "partial"
-        msg     = "Graph berhasil, tapi embedding gagal. Vector search tidak tersedia."
+        msg     = "Graph berhasil, tapi embedding gagal. Vector/fulltext search tidak tersedia."
     elif mapping_ok:
         overall = "partial"
         msg     = "Mapping berhasil, tapi build graph gagal. Cek Neo4j."
@@ -539,19 +579,21 @@ async def process_dataset(dataset_id: str, req: ProcessRequest = ProcessRequest(
         overall = "failed"
         msg     = "Pipeline gagal. Cek error di normalize/mapping."
 
-    # ── Update meta di disk ────────────────────────────────────
+    # ── Update meta ────────────────────────────────────────────
     elapsed = round(time.time() - t_start, 2)
     meta.update({
-        "status":       "processed" if overall != "failed" else "failed",
-        "processed_at": datetime.now().isoformat(),
+        "status":         "processed" if overall != "failed" else "failed",
+        "processed_at":   datetime.now().isoformat(),
         "normalize": {
             "list_count":    normalize_status.list_count,
             "total_records": normalize_status.total_records,
         },
-        "mapping_mode": mapping_status.mode,
-        # Vector search info — dipakai saat query
-        "index_name":   index_name,
-        "node_label":   node_label,
+        "mapping_mode":   mapping_status.mode,
+        "mapping_tokens": map_tokens,
+        # Search index info — dipakai saat query
+        "vec_index_name": vec_index_name,
+        "ft_index_name":  ft_index_name,
+        "node_label":     node_label,
     })
     _save_meta(dataset_id, meta)
 
@@ -569,18 +611,26 @@ async def process_dataset(dataset_id: str, req: ProcessRequest = ProcessRequest(
 
 # ── POST /query ────────────────────────────────────────────────
 
-@router.post("/query", response_model=QueryResponseV2, summary="Natural language query via NL2Cypher + vector search")
+@router.post(
+    "/query",
+    response_model=QueryResponse,  # ISU 3: unified, bukan QueryResponseV2
+    summary="Natural language query — adaptive retrieval",
+)
 async def query_dataset(req: QueryRequest):
     """
-    Jalankan pertanyaan natural language terhadap Knowledge Graph.
+    Jalankan pertanyaan NL terhadap Knowledge Graph.
 
-    Jika dataset memiliki vector index (dibangun via process dengan build_vectors=true),
-    engine secara otomatis akan:
-    - Embed pertanyaan user
-    - Memberi tahu LLM bahwa $query_embedding + $index_name tersedia sebagai Cypher param
-    - LLM memilih sendiri kapan pakai vector search vs Cypher struktural
+    Engine memilih strategi retrieval otomatis berdasarkan pertanyaan + schema:
+      - structural  : pure Cypher (agregasi, filter, relasi)
+      - vector      : semantic similarity
+      - fulltext    : keyword BM25
+      - hybrid      : UNION vector + fulltext + RRF manual
 
-    Tidak ada perubahan di sisi request — transparant untuk client.
+    Token breakdown di response:
+      tokens.embedding_tokens  — embed query (ground truth API)
+      tokens.prompt_tokens     — Σ LLM prompt semua steps
+      tokens.completion_tokens — Σ LLM completion
+      tokens.total_tokens      — semua di atas
     """
     meta = _load_meta(req.dataset_id)
     if meta.get("status") != "processed":
@@ -597,42 +647,51 @@ async def query_dataset(req: QueryRequest):
     try:
         mapping = _load_mapping(req.dataset_id)
 
-        # Ambil vector search config dari meta (None jika belum di-embed)
-        index_name: str | None = meta.get("index_name")
-        node_label: str | None = meta.get("node_label")
+        # Ambil search config dari meta
+        vec_index_name: str | None = meta.get("vec_index_name")
+        ft_index_name:  str | None = meta.get("ft_index_name")
+        node_label:     str | None = meta.get("node_label")
 
-        answer, cypher, tokens, contexts, vector_enabled = _run_kg_query(
-            mapping    = mapping,
-            query      = req.query,
-            index_name = index_name,
-            node_label = node_label,
+        # ISU 4: tokens sekarang include embedding_tokens
+        answer, cypher, tokens, contexts, search_mode = _run_kg_query(
+            mapping        = mapping,
+            query          = req.query,
+            vec_index_name = vec_index_name,
+            ft_index_name  = ft_index_name,
+            node_label     = node_label,
         )
         elapsed_ms = round((time.time() - t_start) * 1000, 2)
 
         print(f"\n{'='*60}")
-        print(f"QUERY  : {req.query}")
-        print(f"VECTOR : {'ON (' + index_name + ')' if vector_enabled else 'OFF'}") # type: ignore
-        print(f"ANSWER : {answer[:200]}{'...' if len(answer) > 200 else ''}")
-        print(f"TOKENS : {tokens['total_tokens']} (prompt={tokens['prompt_tokens']}, completion={tokens['completion_tokens']})")
-        print(f"Latency: {elapsed_ms:.0f}ms")
+        print(f"QUERY       : {req.query}")
+        print(f"MODE        : {search_mode}")
+        print(f"VEC INDEX   : {vec_index_name or 'N/A'}")
+        print(f"FT INDEX    : {ft_index_name  or 'N/A'}")
+        print(f"ANSWER      : {answer[:200]}{'...' if len(answer) > 200 else ''}")
+        print(
+            f"TOKENS      : total={tokens['total_tokens']} "
+            f"(embed={tokens['embedding_tokens']}, "
+            f"prompt={tokens['prompt_tokens']}, "
+            f"completion={tokens['completion_tokens']})"
+        )
+        print(f"LATENCY     : {elapsed_ms:.0f}ms")
         print(f"{'='*60}\n")
 
-        from app.models.schemas import TokenUsage
-
         return QueryResponse(
-            dataset_id     = req.dataset_id,
-            query          = req.query,
-            answer         = answer,
-            cypher_query   = cypher,
-            latency_ms     = elapsed_ms,
-            vector_enabled = vector_enabled,
-            tokens         = TokenUsage(
-                prompt_tokens=tokens.get("prompt_tokens", 0),
-                completion_tokens=tokens.get("completion_tokens", 0),
-                total_tokens=tokens.get("total_tokens", 0),
-                model="gpt-4o",
+            dataset_id   = req.dataset_id,
+            query        = req.query,
+            answer       = answer,
+            cypher_query = cypher,
+            latency_ms   = elapsed_ms,
+            search_mode  = search_mode,
+            tokens       = TokenUsage(
+                prompt_tokens     = tokens.get("prompt_tokens", 0),
+                completion_tokens = tokens.get("completion_tokens", 0),
+                embedding_tokens  = tokens.get("embedding_tokens", 0),
+                total_tokens      = tokens.get("total_tokens", 0),
+                model             = "gpt-4o-mini",
             ),
-            contexts=contexts,
+            contexts = contexts,
         )
 
     except HTTPException:
@@ -649,6 +708,7 @@ async def query_dataset(req: QueryRequest):
     summary="Get info & mapping dataset",
 )
 async def get_dataset(dataset_id: str):
+    """Ambil metadata, info normalisasi, mapping, dan index info."""
     meta    = _load_meta(dataset_id)
     mapping = None
     if _mapping_path(dataset_id).exists():
@@ -664,12 +724,14 @@ async def get_dataset(dataset_id: str):
             if meta.get("processed_at") else None
         ),
         meta = {
-            "list_count":    meta.get("normalize", {}).get("list_count",    0),
-            "total_records": meta.get("normalize", {}).get("total_records", 0),
-            "mapping_mode":  meta.get("mapping_mode", ""),
-            # Vector info
-            "index_name":    meta.get("index_name"),
-            "node_label":    meta.get("node_label"),
+            "list_count":     meta.get("normalize", {}).get("list_count",    0),
+            "total_records":  meta.get("normalize", {}).get("total_records", 0),
+            "mapping_mode":   meta.get("mapping_mode",   ""),
+            "mapping_tokens": meta.get("mapping_tokens", 0),
+            # Search index info
+            "vec_index_name": meta.get("vec_index_name"),
+            "ft_index_name":  meta.get("ft_index_name"),
+            "node_label":     meta.get("node_label"),
         },
         mapping = mapping,
     )
@@ -683,6 +745,7 @@ async def get_dataset(dataset_id: str):
     summary="List semua dataset",
 )
 async def list_datasets():
+    """Kembalikan ringkasan semua dataset yang tersimpan di disk."""
     summaries = []
     for meta_file in settings.META_DIR.glob("*_meta.json"):
         try:
@@ -710,11 +773,11 @@ async def list_datasets():
 @router.delete("/dataset/{dataset_id}", summary="Hapus dataset dari disk")
 async def delete_dataset(dataset_id: str):
     """
-    Hapus semua data dataset dari disk: file upload, mapping, dan meta.
-    Tidak menghapus data dari Neo4j dan tidak menghapus vector index.
+    Hapus semua data dataset dari disk: upload, mapping, meta.
+    TIDAK menghapus data dari Neo4j dan TIDAK menghapus vector/fulltext index.
     """
     _load_meta(dataset_id)
-    removed = []
+    removed: list[str] = []
 
     upload_dir = _upload_dir(dataset_id)
     if upload_dir.exists():
@@ -737,5 +800,5 @@ async def delete_dataset(dataset_id: str):
         "dataset_id": dataset_id,
         "deleted":    True,
         "removed":    removed,
-        "message":    "Dataset dihapus dari disk. Data Neo4j dan vector index tidak terpengaruh.",
+        "message":    "Dataset dihapus dari disk. Neo4j dan vector index tidak terpengaruh.",
     }

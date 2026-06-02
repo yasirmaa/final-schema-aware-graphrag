@@ -1,0 +1,77 @@
+{
+  "dataset_id": "040f81f31d76",
+  "total": 3,
+  "succeeded": 3,
+  "failed": 0,
+  "token_summary": {
+    "total_embedding_tokens": 80,
+    "total_prompt_tokens": 13478,
+    "total_completion_tokens": 398,
+    "total_tokens": 13956
+  },
+  "results": [
+    {
+      "question": "Siapa penulis artikel dengan judul \"GOP's Health Care Bill Would Drive Up Unintended Pregnancies, Make Abortions Unaffordable\"?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "040f81f31d76",
+        "query": "Siapa penulis artikel dengan judul \"GOP's Health Care Bill Would Drive Up Unintended Pregnancies, Make Abortions Unaffordable\"?",
+        "answer": "Penulis artikel dengan judul \"GOP's Health Care Bill Would Drive Up Unintended Pregnancies, Make Abortions Unaffordable\" adalah Laura Bassett dan Jeffrey Young.",
+        "cypher_query": "MATCH (c:Article {headline: 'GOP\\'s Health Care Bill Would Drive Up Unintended Pregnancies, Make Abortions Unaffordable'}) RETURN c.authors",
+        "latency_ms": 5243.48,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 1915,
+          "completion_tokens": 102,
+          "embedding_tokens": 30,
+          "total_tokens": 2047,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": ["{\"c.authors\": \"Laura Bassett and Jeffrey Young\"}"],
+        "timestamp": "2026-06-03T01:46:23.795583"
+      }
+    },
+    {
+      "question": "Pada tanggal berapa artikel \"Candace Parker Reveals She's Married With A Baby On The Way\" dipublikasikan?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "040f81f31d76",
+        "query": "Pada tanggal berapa artikel \"Candace Parker Reveals She's Married With A Baby On The Way\" dipublikasikan?",
+        "answer": "❌ Semua query gagal. Tidak ada data untuk menjawab.",
+        "cypher_query": "[\n  {\n    \"label\": \"get_article_publication_date\",\n    \"cypher\": \"MATCH (c:Article {headline: 'Candace Parker Reveals She\\'s Married With A Baby On The Way'}) RETURN c.date\"\n  }\n]",
+        "latency_ms": 5625.41,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 5790,
+          "completion_tokens": 154,
+          "embedding_tokens": 29,
+          "total_tokens": 5973,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [],
+        "timestamp": "2026-06-03T01:46:31.471786"
+      }
+    },
+    {
+      "question": "Apa deskripsi singkat dari artikel \"Americans Don't Trust Iran To Stick To A Nuclear Deal\"?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "040f81f31d76",
+        "query": "Apa deskripsi singkat dari artikel \"Americans Don't Trust Iran To Stick To A Nuclear Deal\"?",
+        "answer": "❌ Semua query gagal. Tidak ada data untuk menjawab.",
+        "cypher_query": "[\n  {\n    \"label\": \"get_article_short_description\",\n    \"cypher\": \"MATCH (c:Article {headline: 'Americans Don\\'t Trust Iran To Stick To A Nuclear Deal'}) RETURN c.shortDescription\"\n  }\n]",
+        "latency_ms": 5333.69,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 5773,
+          "completion_tokens": 142,
+          "embedding_tokens": 21,
+          "total_tokens": 5936,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [],
+        "timestamp": "2026-06-03T01:46:38.834533"
+      }
+    }
+  ]
+}

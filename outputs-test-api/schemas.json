@@ -1,0 +1,290 @@
+{
+  "data": {
+    "$schema": "http://json-schema.org/schema#",
+    "type": "array",
+    "items": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "current_page": {
+              "type": "integer"
+            },
+            "data": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer"
+                  },
+                  "nama_tenant": {
+                    "type": "string"
+                  },
+                  "nama_kavling": {
+                    "type": "string"
+                  },
+                  "nama_gambar": {
+                    "type": ["null", "string"]
+                  },
+                  "no_rekening_toko": {
+                    "type": ["null", "string"]
+                  },
+                  "no_rekening_pribadi": {
+                    "type": ["null", "string"]
+                  },
+                  "deleted_at": {
+                    "type": "null"
+                  },
+                  "created_at": {
+                    "type": "string"
+                  },
+                  "updated_at": {
+                    "type": "string"
+                  },
+                  "user_id": {
+                    "type": "integer"
+                  },
+                  "jam_buka": {
+                    "type": "string"
+                  },
+                  "jam_tutup": {
+                    "type": "string"
+                  },
+                  "is_busy": {
+                    "type": "null"
+                  },
+                  "busy_until": {
+                    "type": "null"
+                  },
+                  "is_interupt": {
+                    "type": ["null", "string"]
+                  },
+                  "gambar": {
+                    "type": "string"
+                  },
+                  "range": {
+                    "type": ["integer", "null"]
+                  },
+                  "transaksi_berhasil": {
+                    "type": "integer"
+                  },
+                  "list_menu": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "nama": {
+                          "type": "string"
+                        },
+                        "gambar": {
+                          "type": "string"
+                        },
+                        "isReady": {
+                          "type": "integer"
+                        },
+                        "deskripsi": {
+                          "type": ["null", "string"]
+                        },
+                        "harga": {
+                          "type": "integer"
+                        },
+                        "kategori_id": {
+                          "type": "integer"
+                        },
+                        "deleted_at": {
+                          "type": "null"
+                        },
+                        "created_at": {
+                          "type": "string"
+                        },
+                        "updated_at": {
+                          "type": "string"
+                        },
+                        "tenant_id": {
+                          "type": "integer"
+                        },
+                        "link_gambar": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "created_at",
+                        "deleted_at",
+                        "deskripsi",
+                        "gambar",
+                        "harga",
+                        "id",
+                        "isReady",
+                        "kategori_id",
+                        "link_gambar",
+                        "nama",
+                        "tenant_id",
+                        "updated_at"
+                      ]
+                    }
+                  },
+                  "pemilik": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "email": {
+                        "type": "string"
+                      },
+                      "google_id": {
+                        "type": "null"
+                      },
+                      "phone": {
+                        "type": ["null", "string"]
+                      },
+                      "image": {
+                        "type": ["null", "string"]
+                      },
+                      "fcm_token": {
+                        "type": ["null", "string"]
+                      },
+                      "email_verified_at": {
+                        "type": "string"
+                      },
+                      "isOnline": {
+                        "type": "integer"
+                      },
+                      "created_at": {
+                        "type": "string"
+                      },
+                      "updated_at": {
+                        "type": "string"
+                      },
+                      "manual_offline": {
+                        "type": "integer"
+                      },
+                      "manual_override": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "created_at",
+                      "email",
+                      "email_verified_at",
+                      "fcm_token",
+                      "google_id",
+                      "id",
+                      "image",
+                      "isOnline",
+                      "manual_offline",
+                      "manual_override",
+                      "name",
+                      "phone",
+                      "updated_at"
+                    ]
+                  }
+                },
+                "required": [
+                  "busy_until",
+                  "created_at",
+                  "deleted_at",
+                  "gambar",
+                  "id",
+                  "is_busy",
+                  "is_interupt",
+                  "jam_buka",
+                  "jam_tutup",
+                  "list_menu",
+                  "nama_gambar",
+                  "nama_kavling",
+                  "nama_tenant",
+                  "no_rekening_pribadi",
+                  "no_rekening_toko",
+                  "pemilik",
+                  "range",
+                  "transaksi_berhasil",
+                  "updated_at",
+                  "user_id"
+                ]
+              }
+            },
+            "first_page_url": {
+              "type": "string"
+            },
+            "from": {
+              "type": "integer"
+            },
+            "last_page": {
+              "type": "integer"
+            },
+            "last_page_url": {
+              "type": "string"
+            },
+            "links": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": ["null", "string"]
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "active": {
+                    "type": "boolean"
+                  }
+                },
+                "required": ["active", "label", "url"]
+              }
+            },
+            "next_page_url": {
+              "type": "null"
+            },
+            "path": {
+              "type": "string"
+            },
+            "per_page": {
+              "type": "string"
+            },
+            "prev_page_url": {
+              "type": "null"
+            },
+            "to": {
+              "type": "integer"
+            },
+            "total": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "current_page",
+            "data",
+            "first_page_url",
+            "from",
+            "last_page",
+            "last_page_url",
+            "links",
+            "next_page_url",
+            "path",
+            "per_page",
+            "prev_page_url",
+            "to",
+            "total"
+          ]
+        }
+      },
+      "required": ["data", "message", "status"]
+    }
+  }
+}

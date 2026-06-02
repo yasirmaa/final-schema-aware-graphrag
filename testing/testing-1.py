@@ -32,8 +32,8 @@ BASE_URL = "http://localhost:8000/api/v1"
 QUESTIONS = [
     # negara.json
     "Apa ibu kota resmi dari negara Italia?",
-    # "Mata uang apa yang digunakan oleh Bhutan, dan apa simbolnya?",
-    # "Negara apa saja yang berbatasan langsung dengan Laos?",
+    "Mata uang apa yang digunakan oleh Bhutan, dan apa simbolnya?",
+    "Negara apa saja yang berbatasan langsung dengan Laos?",
     # "Berapa luas wilayah Australia dalam km²?",
     # "Berapa total populasi gabungan semua negara yang berada di region Oceania?",
     # "Negara mana yang memiliki luas wilayah terkecil dari seluruh data yang tersedia?",
@@ -71,7 +71,7 @@ QUESTIONS = [
     # "Apakah negara dengan jumlah tes yang sangat sedikit seperti Algeria dan Western Sahara kemungkinan besar mengalami underreporting kasus dibandingkan negara dengan kapasitas testing tinggi seperti Argentina?",
 
     # news.json
-    "Siapa nama kosmonot Rusia yang dilaporkan meninggal dunia setelah memecahkan rekor tinggal di luar angkasa selama 437 hari?",
+    # "Siapa nama kosmonot Rusia yang dilaporkan meninggal dunia setelah memecahkan rekor tinggal di luar angkasa selama 437 hari?",
     # "Berapa jumlah dosis vaksin booster spesifik Omicron yang telah dipesan oleh Amerika Serikat untuk musim gugur?",
     # "Di mana tepatnya jenazah petugas kebersihan berusia 63 tahun ditemukan setelah dilaporkan hilang selama empat hari?",
     # "Siapa sutradara dari film dokumenter berjudul 'Mija' yang mengangkat kompleksitas kisah anak dari imigran?",
@@ -141,7 +141,6 @@ def upload_file(file_path: Path) -> str:
     _print_json(data)
     print(f"\n✅ dataset_id: {data['dataset_id']}")
     print(f"   filename: {data['filename']}")
-    print(f"   size: {data['file_size']} bytes")
     return data["dataset_id"]
 
 

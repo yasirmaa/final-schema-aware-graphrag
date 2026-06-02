@@ -1,0 +1,304 @@
+{
+  "dataset_id": "040f81f31d76",
+  "total": 10,
+  "succeeded": 10,
+  "failed": 0,
+  "token_summary": {
+    "total_embedding_tokens": 276,
+    "total_prompt_tokens": 29299,
+    "total_completion_tokens": 2105,
+    "total_tokens": 31680
+  },
+  "results": [
+    {
+      "question": "Siapa penulis artikel dengan judul \"GOP's Health Care Bill Would Drive Up Unintended Pregnancies, Make Abortions Unaffordable\"?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "040f81f31d76",
+        "query": "Siapa penulis artikel dengan judul \"GOP's Health Care Bill Would Drive Up Unintended Pregnancies, Make Abortions Unaffordable\"?",
+        "answer": "Penulis artikel dengan judul \"GOP's Health Care Bill Would Drive Up Unintended Pregnancies, Make Abortions Unaffordable\" adalah Laura Bassett dan Jeffrey Young.",
+        "cypher_query": "MATCH (c:Article {headline: 'GOP\\'s Health Care Bill Would Drive Up Unintended Pregnancies, Make Abortions Unaffordable'}) RETURN c.authors",
+        "latency_ms": 3900.3,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 1915,
+          "completion_tokens": 102,
+          "embedding_tokens": 30,
+          "total_tokens": 2047,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": ["{\"c.authors\": \"Laura Bassett and Jeffrey Young\"}"],
+        "timestamp": "2026-06-03T01:30:00.704502"
+      }
+    },
+    {
+      "question": "Pada tanggal berapa artikel \"Candace Parker Reveals She's Married With A Baby On The Way\" dipublikasikan?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "040f81f31d76",
+        "query": "Pada tanggal berapa artikel \"Candace Parker Reveals She's Married With A Baby On The Way\" dipublikasikan?",
+        "answer": "❌ Semua query gagal. Tidak ada data untuk menjawab.",
+        "cypher_query": "[\n  {\n    \"label\": \"get_article_publication_date\",\n    \"cypher\": \"MATCH (c:Article {headline: 'Candace Parker Reveals She\\'s Married With A Baby On The Way'}) RETURN c.date\"\n  }\n]",
+        "latency_ms": 6472.47,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 5790,
+          "completion_tokens": 154,
+          "embedding_tokens": 29,
+          "total_tokens": 5973,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [],
+        "timestamp": "2026-06-03T01:30:09.204419"
+      }
+    },
+    {
+      "question": "Apa deskripsi singkat dari artikel \"Americans Don't Trust Iran To Stick To A Nuclear Deal\"?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "040f81f31d76",
+        "query": "Apa deskripsi singkat dari artikel \"Americans Don't Trust Iran To Stick To A Nuclear Deal\"?",
+        "answer": "❌ Semua query gagal. Tidak ada data untuk menjawab.",
+        "cypher_query": "[\n  {\n    \"label\": \"get_article_short_description\",\n    \"cypher\": \"MATCH (c:Article {headline: 'Americans Don\\'t Trust Iran To Stick To A Nuclear Deal'}) RETURN c.shortDescription\"\n  }\n]",
+        "latency_ms": 6795.63,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 5773,
+          "completion_tokens": 142,
+          "embedding_tokens": 21,
+          "total_tokens": 5936,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [],
+        "timestamp": "2026-06-03T01:30:18.060296"
+      }
+    },
+    {
+      "question": "Artikel mana yang ditulis oleh Dominique Mosbergen dan masuk ke kategori apa?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "040f81f31d76",
+        "query": "Artikel mana yang ditulis oleh Dominique Mosbergen dan masuk ke kategori apa?",
+        "answer": "Dominique Mosbergen telah menulis dua artikel yang masuk ke kategori \"POLITICS\":\n\n1. **As Scott Pruitt Denies Climate Science, Atmospheric CO2 Rises At A Record Rate**\n2. **Roy Moore Revives Anti-Gay Rhetoric In Deflecting Sexual Assault Allegations**",
+        "cypher_query": "MATCH (c:Article) WHERE c.authors = 'Dominique Mosbergen' RETURN c.headline, c.category",
+        "latency_ms": 4160.16,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 1940,
+          "completion_tokens": 122,
+          "embedding_tokens": 20,
+          "total_tokens": 2082,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [
+          "{\"c.headline\": \"As Scott Pruitt Denies Climate Science, Atmospheric CO2 Rises At A Record Rate\", \"c.category\": \"POLITICS\"}",
+          "{\"c.headline\": \"Roy Moore Revives Anti-Gay Rhetoric In Deflecting Sexual Assault Allegations\", \"c.category\": \"POLITICS\"}"
+        ],
+        "timestamp": "2026-06-03T01:30:24.265020"
+      }
+    },
+    {
+      "question": "Berapa jumlah artikel per kategori (POLITICS, TRAVEL, WELLNESS, ENTERTAINMENT, STYLE & BEAUTY) dalam dataset ini?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "040f81f31d76",
+        "query": "Berapa jumlah artikel per kategori (POLITICS, TRAVEL, WELLNESS, ENTERTAINMENT, STYLE & BEAUTY) dalam dataset ini?",
+        "answer": "Jumlah artikel per kategori dalam dataset ini adalah sebagai berikut:\n\n1. **ENTERTAINMENT**: 100\n2. **POLITICS**: 100\n3. **STYLE & BEAUTY**: 100\n4. **TRAVEL**: 100\n5. **WELLNESS**: 100\n\nSetiap kategori memiliki jumlah artikel yang sama, yaitu 100 artikel.",
+        "cypher_query": "MATCH (c:Article) WHERE c.category IN ['POLITICS', 'TRAVEL', 'WELLNESS', 'ENTERTAINMENT', 'STYLE & BEAUTY'] RETURN c.category, count(c) AS jumlah ORDER BY c.category",
+        "latency_ms": 4803.94,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 2014,
+          "completion_tokens": 159,
+          "embedding_tokens": 34,
+          "total_tokens": 2207,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [
+          "{\"c.category\": \"ENTERTAINMENT\", \"jumlah\": 100}",
+          "{\"c.category\": \"POLITICS\", \"jumlah\": 100}",
+          "{\"c.category\": \"STYLE & BEAUTY\", \"jumlah\": 100}",
+          "{\"c.category\": \"TRAVEL\", \"jumlah\": 100}",
+          "{\"c.category\": \"WELLNESS\", \"jumlah\": 100}"
+        ],
+        "timestamp": "2026-06-03T01:30:31.109194"
+      }
+    },
+    {
+      "question": "Kategori apa yang paling banyak memiliki artikel tanpa nama penulis (authors kosong)?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "040f81f31d76",
+        "query": "Kategori apa yang paling banyak memiliki artikel tanpa nama penulis (authors kosong)?",
+        "answer": "Kategori yang paling banyak memiliki artikel tanpa nama penulis adalah **STYLE & BEAUTY** dengan jumlah artikel sebanyak **28**.",
+        "cypher_query": "MATCH (c:Article) WHERE c.authors = '' RETURN c.category, count(c) AS jumlah ORDER BY jumlah DESC LIMIT 1",
+        "latency_ms": 2814.2,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 1882,
+          "completion_tokens": 84,
+          "embedding_tokens": 19,
+          "total_tokens": 1985,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": ["{\"c.category\": \"STYLE & BEAUTY\", \"jumlah\": 28}"],
+        "timestamp": "2026-06-03T01:30:35.975160"
+      }
+    },
+    {
+      "question": "Artikel-artikel apa saja yang diterbitkan pada tahun 2017, dan dari kategori apa saja?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "040f81f31d76",
+        "query": "Artikel-artikel apa saja yang diterbitkan pada tahun 2017, dan dari kategori apa saja?",
+        "answer": "Pada tahun 2017, terdapat 58 artikel yang diterbitkan dengan kategori yang beragam. Berikut adalah beberapa contoh artikel beserta kategorinya:\n\n1. **\"GOP's Health Care Bill Would Drive Up Unintended Pregnancies, Make Abortions Unaffordable\"** - Kategori: POLITICS\n2. **\"Electronics Ban Means Unfriendly Skies For Many Travelers\"** - Kategori: POLITICS\n3. **\"A Band Called The Reagan Years Will Play Trump Inauguration To Celebrate 'Democratic Process'\"** - Kategori: ENTERTAINMENT\n4. **\"Weak Gun Control Laws Facilitate Mass Shootings\"** - Kategori: POLITICS\n5. **\"Rose McGowan Faces Arrest Warrant For Drugs: 'Are They Trying To Silence Me?'\"** - Kategori: ENTERTAINMENT\n6. **\"Trump Signs Memo Banning New Transgender Service Members\"** - Kategori: POLITICS\n7. **\"Charles Bradley, 'Screaming Eagle Of Soul,' Dead At 68\"** - Kategori: ENTERTAINMENT\n8. **\"Patagonia Boycotts Major Event In Utah Over GOP Push To Undo Conservation Effort\"** - Kategori: POLITICS\n9. **\"Dame Judi Dench Offers 'Wholehearted Support' To Weinstein Victims\"** - Kategori: ENTERTAINMENT\n10. **\"Arizona Can't Ban Mexican-American Studies Anymore, Judge Says\"** - Kategori: POLITICS\n\n### Kategori Artikel:\n- **POLITICS**: Artikel dengan fokus pada isu-isu politik dan kebijakan.\n- **ENTERTAINMENT**: Artikel yang membahas tentang hiburan, selebriti, dan budaya pop.\n- **TRAVEL**: Artikel yang berkaitan dengan perjalanan.\n\nDari data ini, terlihat bahwa mayoritas artikel yang diterbitkan pada tahun 2017 berasal dari kategori politik, mencerminkan ketertarikan yang tinggi terhadap isu-isu politik saat itu.",
+        "cypher_query": "MATCH (c:Article) WHERE c.date STARTS WITH '2017' RETURN c.headline, c.category",
+        "latency_ms": 8640.37,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 3979,
+          "completion_tokens": 471,
+          "embedding_tokens": 24,
+          "total_tokens": 4474,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [
+          "{\"c.headline\": \"GOP's Health Care Bill Would Drive Up Unintended Pregnancies, Make Abortions Unaffordable\", \"c.category\": \"POLITICS\"}",
+          "{\"c.headline\": \"Electronics Ban Means Unfriendly Skies For Many Travelers\", \"c.category\": \"POLITICS\"}",
+          "{\"c.headline\": \"As Scott Pruitt Denies Climate Science, Atmospheric CO2 Rises At A Record Rate\", \"c.category\": \"POLITICS\"}",
+          "{\"c.headline\": \"A Band Called The Reagan Years Will Play Trump Inauguration To Celebrate 'Democratic Process'\", \"c.category\": \"ENTERTAINMENT\"}",
+          "{\"c.headline\": \"A Year Ago, Facebook Said It Was 'Crazy' That Fake News Could've Influenced The Election\", \"c.category\": \"POLITICS\"}",
+          "{\"c.headline\": \"Weak Gun Control Laws Facilitate Mass Shootings\", \"c.category\": \"POLITICS\"}",
+          "{\"c.headline\": \"Twitter Trolls 'Ghost In The Shell' For Whitewashing By Using Movie's Own Ad\", \"c.category\": \"ENTERTAINMENT\"}",
+          "{\"c.headline\": \"New Exxon Mobil CEO Echoes Rex Tillerson’s Skepticism On Climate Science\", \"c.category\": \"POLITICS\"}",
+          "{\"c.headline\": \"Here's What Americans Make Of The Russia Investigation Now\", \"c.category\": \"POLITICS\"}",
+          "{\"c.headline\": \"Rose McGowan Faces Arrest Warrant For Drugs: 'Are They Trying To Silence Me?'\", \"c.category\": \"ENTERTAINMENT\"}",
+          "{\"c.headline\": \"NBC Connecticut Refuses To Air Megyn Kelly's Interview With Alex Jones\", \"c.category\": \"POLITICS\"}",
+          "{\"c.headline\": \"Constituents Applaud GOP Sen. Jerry Moran For Opposing Current Health Care Bill\", \"c.category\": \"POLITICS\"}",
+          "{\"c.headline\": \"Too Dumb To Collude?  Is Trump Jr.'s Conduct Criminal or Just Criminally Clueless?\", \"c.category\": \"POLITICS\"}",
+          "{\"c.headline\": \"HBO's Girls, Kendall Jenner and Me: Despicable U.S.\", \"c.category\": \"ENTERTAINMENT\"}",
+          "{\"c.headline\": \"Charles Bradley, 'Screaming Eagle Of Soul,' Dead At 68\", \"c.category\": \"ENTERTAINMENT\"}",
+          "{\"c.headline\": \"Trump Signs Memo Banning New Transgender Service Members\", \"c.category\": \"POLITICS\"}",
+          "{\"c.headline\": \"Celebs Express Anger After Donald Trump Announces Ban Against Trans Troops\", \"c.category\": \"ENTERTAINMENT\"}",
+          "{\"c.headline\": \"This Headline Won’t Make ‘Justice League’ Any Better\", \"c.category\": \"ENTERTAINMENT\"}",
+          "{\"c.headline\": \"Allison Williams On The 'Girls' Finale, Marnie's Legacy And Her Top Moments From The Show\", \"c.category\": \"ENTERTAINMENT\"}",
+          "{\"c.headline\": \"Patagonia Boycotts Major Event In Utah Over GOP Push To Undo Conservation Effort\", \"c.category\": \"POLITICS\"}",
+          "{\"c.headline\": \"Alec Baldwin Says He Won't Do Trump Impression Much Longer Due To 'Maliciousness'\", \"c.category\": \"ENTERTAINMENT\"}",
+          "{\"c.headline\": \"Young Voters In Donald Trump's Counties Are Especially Positive About America's Direction\", \"c.category\": \"POLITICS\"}",
+          "{\"c.headline\": \"Virginia Is For… Haters? This Election Day Virginians Show How We Stand For Love.\", \"c.category\": \"POLITICS\"}",
+          "{\"c.headline\": \"Another Doctor Won't Be Making The Rounds On 'Grey's Anatomy'\", \"c.category\": \"ENTERTAINMENT\"}",
+          "{\"c.headline\": \"All 6 Defendants Not Guilty In Key Felony Trial Of Trump Inauguration Protesters\", \"c.category\": \"POLITICS\"}",
+          "{\"c.headline\": \"EPA Budget Cuts Could Make East Chicago's Lead Crisis Worse\", \"c.category\": \"POLITICS\"}",
+          "{\"c.headline\": \"Chaffetz, Cummings Seek Answers From Trump On His Business' Profits From Foreign Governments\", \"c.category\": \"POLITICS\"}",
+          "{\"c.headline\": \"Roy Moore Revives Anti-Gay Rhetoric In Deflecting Sexual Assault Allegations\", \"c.category\": \"POLITICS\"}",
+          "{\"c.headline\": \"Jonah Hill's Brother Jordan Feldstein Dies Suddenly At The Age Of 40\", \"c.category\": \"ENTERTAINMENT\"}",
+          "{\"c.headline\": \"Rotten Tomatoes Is Causing Hollywood's Latest Existential Crisis\", \"c.category\": \"ENTERTAINMENT\"}",
+          "{\"c.headline\": \"The Republican Obsession With Dismantling Social Security And Medicare\", \"c.category\": \"POLITICS\"}",
+          "{\"c.headline\": \"Dame Judi Dench Offers 'Wholehearted Support' To Weinstein Victims\", \"c.category\": \"ENTERTAINMENT\"}",
+          "{\"c.headline\": \"Democrats Make Last-Minute Push To Derail Trump’s Environmental Nominee\", \"c.category\": \"POLITICS\"}",
+          "{\"c.headline\": \"The Events That Led To The Downfall Of Mike Flynn, Donald Trump's National Security Adviser\", \"c.category\": \"POLITICS\"}",
+          "{\"c.headline\": \"The Working Class Revolt Is Still Boiling\", \"c.category\": \"POLITICS\"}",
+          "{\"c.headline\": \"Latino Democrats Excluded From A Meeting With ICE That They Requested\", \"c.category\": \"POLITICS\"}",
+          "{\"c.headline\": \"Taylor Swift Wants Her Los Angeles Mansion To Be A Historical Landmark\", \"c.category\": \"ENTERTAINMENT\"}",
+          "{\"c.headline\": \"Arizona Can't Ban Mexican-American Studies Anymore, Judge Says\", \"c.category\": \"POLITICS\"}",
+          "{\"c.headline\": \"It's Time to Leave Afghanistan Now\", \"c.category\": \"POLITICS\"}",
+          "{\"c.headline\": \"Donald Trump And Rodrigo Duterte: A Not-So-Surprising Political Friendship\", \"c.category\": \"POLITICS\"}",
+          "{\"c.headline\": \"'Smurfs' Struggles In Weekend Box Office Up Against 'Boss Baby'\", \"c.category\": \"ENTERTAINMENT\"}",
+          "{\"c.headline\": \"Trump Set To Gut 2 Protected Utah Monuments On Monday\", \"c.category\": \"POLITICS\"}",
+          "{\"c.headline\": \"How To Survive A Road Trip With Your Kids\", \"c.category\": \"TRAVEL\"}",
+          "{\"c.headline\": \"Watch Meryl Streep And Tom Hanks Fight The White House In 'The Post'\", \"c.category\": \"ENTERTAINMENT\"}",
+          "{\"c.headline\": \"Polls Are Bad For Donald Trump Again. Here's Why That Matters.\", \"c.category\": \"POLITICS\"}",
+          "{\"c.headline\": \"Friday Talking Points -- Pardon Me?\", \"c.category\": \"POLITICS\"}",
+          "{\"c.headline\": \"Not Even Mike Pence Can Defend Trump's Wiretapping Claim\", \"c.category\": \"POLITICS\"}",
+          "{\"c.headline\": \"It Only Took 7 Seconds For This Kylie Jenner Appearance To Get Really Awkward\", \"c.category\": \"ENTERTAINMENT\"}",
+          "{\"c.headline\": \"Trump Forced To Water Down Executive Order On Immigration\", \"c.category\": \"POLITICS\"}",
+          "{\"c.headline\": \"President Trump's Racist Recipe\", \"c.category\": \"POLITICS\"}",
+          "{\"c.headline\": \"Auschwitz Memorial Slams GOP Congressman For Recording Video Inside Gas Chamber\", \"c.category\": \"POLITICS\"}",
+          "{\"c.headline\": \"Is The President The Enabler-In-Chief?\", \"c.category\": \"POLITICS\"}",
+          "{\"c.headline\": \"YouTube And VH1 Star Stevie Ryan Dead At 33\", \"c.category\": \"ENTERTAINMENT\"}",
+          "{\"c.headline\": \"Jewish Centers Across The Country Are Being Targeted With Bomb Threats\", \"c.category\": \"POLITICS\"}",
+          "{\"c.headline\": \"Ron Swanson Tells FCC Chair Ajit Pai He Has No Honor For Trying To Kill Net Neutrality\", \"c.category\": \"ENTERTAINMENT\"}",
+          "{\"c.headline\": \"Trump Lawyers Want A Second Special Counsel\", \"c.category\": \"POLITICS\"}",
+          "{\"c.headline\": \"BREAKING: House Republicans\", \"c.category\": \"POLITICS\"}",
+          "{\"c.headline\": \"Constance Wu Posts Cutest Throwback Pic, Proving Bowl Cuts Are Where It's At\", \"c.category\": \"ENTERTAINMENT\"}"
+        ],
+        "timestamp": "2026-06-03T01:30:46.665505"
+      }
+    },
+    {
+      "question": "Artikel mana saja yang membahas isu kesehatan masyarakat atau kebijakan medis, meskipun tidak selalu berlabel kategori WELLNESS?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "040f81f31d76",
+        "query": "Artikel mana saja yang membahas isu kesehatan masyarakat atau kebijakan medis, meskipun tidak selalu berlabel kategori WELLNESS?",
+        "answer": "Tidak ada data ditemukan untuk pertanyaan ini.",
+        "cypher_query": "CALL db.index.fulltext.queryNodes($ft_index_name, 'kesehatan masyarakat kebijakan medis', {limit: 5}) YIELD node AS c, score RETURN c.link, score ORDER BY score DESC",
+        "latency_ms": 2050.87,
+        "search_mode": "fulltext",
+        "tokens": {
+          "prompt_tokens": 1636,
+          "completion_tokens": 69,
+          "embedding_tokens": 35,
+          "total_tokens": 1740,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [],
+        "timestamp": "2026-06-03T01:30:50.766474"
+      }
+    },
+    {
+      "question": "Berita-berita apa yang secara tematik berkaitan dengan isu lingkungan hidup atau perubahan iklim?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "040f81f31d76",
+        "query": "Berita-berita apa yang secara tematik berkaitan dengan isu lingkungan hidup atau perubahan iklim?",
+        "answer": "Berikut adalah beberapa berita yang berkaitan dengan isu lingkungan hidup atau perubahan iklim:\n\n1. [Atmospheric Carbon Dioxide at Record Rate](https://www.huffingtonpost.com/entry/atmospheric-carbon-dioxide-record-rate-pruitt_us_58c9009ce4b09e52f55492ea) - Menyoroti peningkatan kadar karbon dioksida di atmosfer.\n   \n2. [Darren Woods on Climate Change](https://www.huffingtonpost.com/entry/darren-woods-climate-change_us_58b48c86e4b0a8a9b7854068) - Membahas pandangan Darren Woods mengenai perubahan iklim.\n\n3. [EPA Budget Cuts in East Chicago](https://www.huffingtonpost.com/entry/epa-budget-cuts-east-chicago_us_58b9af7ae4b0b998941755bb) - Mengulas pemotongan anggaran EPA dan dampaknya.\n\n4. [Patagonia Boycott in Utah](https://www.huffingtonpost.com/entry/patagonia-utah-boycott_us_5899ebbee4b09bd304bd9ef0) - Berita tentang boikot Patagonia terkait isu lingkungan.\n\n5. [Hartnett White Confirmation](https://www.huffingtonpost.com/entry/hartnett-white-confirm_us_5a39781fe4b06d1621b01f4b) - Konfirmasi Hartnett White dan relevansinya terhadap kebijakan lingkungan.\n\nBerita-berita ini mencerminkan berbagai aspek isu lingkungan dan perubahan iklim, mulai dari kebijakan pemerintah hingga tindakan perusahaan.",
+        "cypher_query": "CALL db.index.vector.queryNodes($vec_index_name, 5, $query_embedding) YIELD node AS c, score RETURN c.link, score ORDER BY score DESC",
+        "latency_ms": 6847.06,
+        "search_mode": "vector",
+        "tokens": {
+          "prompt_tokens": 2173,
+          "completion_tokens": 401,
+          "embedding_tokens": 29,
+          "total_tokens": 2603,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [
+          "{\"c.link\": \"https://www.huffingtonpost.com/entry/atmospheric-carbon-dioxide-record-rate-pruitt_us_58c9009ce4b09e52f55492ea\", \"score\": 0.6781624555587769}",
+          "{\"c.link\": \"https://www.huffingtonpost.com/entry/darren-woods-climate-change_us_58b48c86e4b0a8a9b7854068\", \"score\": 0.6497281193733215}",
+          "{\"c.link\": \"https://www.huffingtonpost.com/entry/epa-budget-cuts-east-chicago_us_58b9af7ae4b0b998941755bb\", \"score\": 0.6386504769325256}",
+          "{\"c.link\": \"https://www.huffingtonpost.com/entry/patagonia-utah-boycott_us_5899ebbee4b09bd304bd9ef0\", \"score\": 0.6341105103492737}",
+          "{\"c.link\": \"https://www.huffingtonpost.com/entry/hartnett-white-confirm_us_5a39781fe4b06d1621b01f4b\", \"score\": 0.6298620700836182}"
+        ],
+        "timestamp": "2026-06-03T01:30:59.655486"
+      }
+    },
+    {
+      "question": "Artikel mana yang memiliki nada atau konten yang mencerminkan kekhawatiran terhadap kebebasan individu atau hak-hak sipil?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "040f81f31d76",
+        "query": "Artikel mana yang memiliki nada atau konten yang mencerminkan kekhawatiran terhadap kebebasan individu atau hak-hak sipil?",
+        "answer": "Berikut adalah artikel yang mencerminkan kekhawatiran terhadap kebebasan individu atau hak-hak sipil:\n\n1. [Fear in America](https://www.huffingtonpost.com/entry/fear_us_5b9bbfbce4b03a1dcc7a080f) - Skor: 0.660\n2. [After Charleston: Americans Increasingly Concerned About Racism](https://www.huffingtonpost.com/entry/after-charleston-americans-increasingly-concerned-about-racism_us_55a82fbae4b0896514d0e060) - Skor: 0.651\n3. [Conformity](https://www.huffingtonpost.com/entry/conformity_us_5b9bb228e4b03a1dcc79a800) - Skor: 0.645\n4. [Airline Electronics Ban: Safety and Security Concerns](https://www.huffingtonpost.com/entry/airline-electronics-ban-safety-security-concerns_us_58d15db7e4b0be71dcf879ea) - Skor: 0.634\n5. [Michael Hayden on Donald Trump](https://www.huffingtonpost.com/entry/michael-hayden-donald-trump_us_57aaf9f2e4b0ba7ed23e340b) - Skor: 0.633\n\nArtikel-artikel ini menunjukkan berbagai aspek kekhawatiran yang ada dalam masyarakat terkait kebebasan individu dan hak-hak sipil.",
+        "cypher_query": "CALL db.index.vector.queryNodes($vec_index_name, 5, $query_embedding) YIELD node AS c, score RETURN c.link, score ORDER BY score DESC",
+        "latency_ms": 8352.52,
+        "search_mode": "vector",
+        "tokens": {
+          "prompt_tokens": 2197,
+          "completion_tokens": 401,
+          "embedding_tokens": 35,
+          "total_tokens": 2633,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [
+          "{\"c.link\": \"https://www.huffingtonpost.com/entry/fear_us_5b9bbfbce4b03a1dcc7a080f\", \"score\": 0.6600266098976135}",
+          "{\"c.link\": \"https://www.huffingtonpost.com/entry/after-charleston-americans-increasingly-concerned-about-racism_us_55a82fbae4b0896514d0e060\", \"score\": 0.650826096534729}",
+          "{\"c.link\": \"https://www.huffingtonpost.com/entry/conformity_us_5b9bb228e4b03a1dcc79a800\", \"score\": 0.6449248790740967}",
+          "{\"c.link\": \"https://www.huffingtonpost.com/entry/airline-electronics-ban-safety-security-concerns_us_58d15db7e4b0be71dcf879ea\", \"score\": 0.6341187953948975}",
+          "{\"c.link\": \"https://www.huffingtonpost.com/entry/michael-hayden-donald-trump_us_57aaf9f2e4b0ba7ed23e340b\", \"score\": 0.633074164390564}"
+        ],
+        "timestamp": "2026-06-03T01:31:10.056871"
+      }
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "dataset_id": "5d5933be2287",
+  "total": 3,
+  "succeeded": 3,
+  "failed": 0,
+  "token_summary": {
+    "total_embedding_tokens": 44,
+    "total_prompt_tokens": 5992,
+    "total_completion_tokens": 292,
+    "total_tokens": 6328
+  },
+  "results": [
+    {
+      "question": "Apa ibu kota resmi dari negara Italia?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "5d5933be2287",
+        "query": "Apa ibu kota resmi dari negara Italia?",
+        "answer": "Ibu kota resmi dari negara Italia adalah Roma.",
+        "cypher_query": "MATCH (c:Country {commonName: 'Italy'}) RETURN c.capital",
+        "latency_ms": 3154.34,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 1966,
+          "completion_tokens": 57,
+          "embedding_tokens": 13,
+          "total_tokens": 2036,
+          "model": "gpt-4o"
+        },
+        "contexts": ["{\"c.capital\": [\"Rome\"]}"],
+        "timestamp": "2026-06-02T16:32:17.914329"
+      }
+    },
+    {
+      "question": "Mata uang apa yang digunakan oleh Bhutan, dan apa simbolnya?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "5d5933be2287",
+        "query": "Mata uang apa yang digunakan oleh Bhutan, dan apa simbolnya?",
+        "answer": "Bhutan menggunakan dua mata uang:\n\n1. **Bhutanese Ngultrum**\n   - Simbol: **Nu.**\n\n2. **Indian Rupee**\n   - Simbol: **₹** \n\nMata uang utama yang digunakan di Bhutan adalah Bhutanese Ngultrum, sedangkan Indian Rupee juga diterima secara luas.",
+        "cypher_query": "MATCH (c:Country {commonName: 'Bhutan'})-[:HAS_CURRENCY]->(cur:Currency) RETURN cur.currencyName, cur.currencySymbol",
+        "latency_ms": 5271.61,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 2030,
+          "completion_tokens": 135,
+          "embedding_tokens": 18,
+          "total_tokens": 2183,
+          "model": "gpt-4o"
+        },
+        "contexts": [
+          "{\"cur.currencyName\": \"Bhutanese ngultrum\", \"cur.currencySymbol\": \"Nu.\"}",
+          "{\"cur.currencyName\": \"Indian rupee\", \"cur.currencySymbol\": \"₹\"}"
+        ],
+        "timestamp": "2026-06-02T16:32:25.216316"
+      }
+    },
+    {
+      "question": "Negara apa saja yang berbatasan langsung dengan Laos?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "5d5933be2287",
+        "query": "Negara apa saja yang berbatasan langsung dengan Laos?",
+        "answer": "Laos berbatasan langsung dengan lima negara, yaitu:\n\n1. Myanmar (MMR)\n2. Kamboja (KHM)\n3. Tiongkok (CHN)\n4. Thailand (THA)\n5. Vietnam (VNM)",
+        "cypher_query": "MATCH (c:Country {commonName: 'Laos'}) RETURN c.borders AS bordering_countries",
+        "latency_ms": 2842.45,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 1996,
+          "completion_tokens": 100,
+          "embedding_tokens": 13,
+          "total_tokens": 2109,
+          "model": "gpt-4o"
+        },
+        "contexts": ["{\"bordering_countries\": [\"MMR\", \"KHM\", \"CHN\", \"THA\", \"VNM\"]}"],
+        "timestamp": "2026-06-02T16:32:30.082819"
+      }
+    }
+  ]
+}
