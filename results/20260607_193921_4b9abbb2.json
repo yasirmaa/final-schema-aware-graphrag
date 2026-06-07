@@ -1,0 +1,59 @@
+{
+  "dataset_id": "4b9abbb2",
+  "total": 2,
+  "succeeded": 2,
+  "failed": 0,
+  "token_summary": {
+    "total_embedding_tokens": 31,
+    "total_prompt_tokens": 3179,
+    "total_completion_tokens": 180,
+    "total_tokens": 3390
+  },
+  "results": [
+    {
+      "question": "Apa ibu kota resmi dari negara Italia?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "4b9abbb2",
+        "query": "Apa ibu kota resmi dari negara Italia?",
+        "answer": "Tidak ada data ditemukan untuk pertanyaan ini.",
+        "cypher_query": "MATCH (c:Country {commonName: 'Italia'}) RETURN c.capital",
+        "latency_ms": 2052.47,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 1444,
+          "completion_tokens": 47,
+          "embedding_tokens": 13,
+          "total_tokens": 1504,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [],
+        "timestamp": "2026-06-07T19:39:15.526224"
+      }
+    },
+    {
+      "question": "Mata uang apa yang digunakan oleh Bhutan, dan apa simbolnya?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "4b9abbb2",
+        "query": "Mata uang apa yang digunakan oleh Bhutan, dan apa simbolnya?",
+        "answer": "Bhutan menggunakan dua mata uang, yaitu:\n\n1. **Bhutanese ngultrum**\n   - Simbol: **Nu.**\n\n2. **Indian rupee**\n   - Simbol: **₹** \n\nMata uang utama yang digunakan di Bhutan adalah Bhutanese ngultrum, sedangkan Indian rupee juga diterima secara luas.",
+        "cypher_query": "MATCH (c:Country {commonName: 'Bhutan'})-[:HAS_CURRENCY]->(cur:Currency) RETURN cur.currencyName, cur.currencySymbol",
+        "latency_ms": 4098.45,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 1735,
+          "completion_tokens": 133,
+          "embedding_tokens": 18,
+          "total_tokens": 1886,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [
+          "{\"cur.currencyName\": \"Bhutanese ngultrum\", \"cur.currencySymbol\": \"Nu.\"}",
+          "{\"cur.currencyName\": \"Indian rupee\", \"cur.currencySymbol\": \"₹\"}"
+        ],
+        "timestamp": "2026-06-07T19:39:21.643700"
+      }
+    }
+  ]
+}

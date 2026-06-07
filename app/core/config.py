@@ -34,6 +34,9 @@ class Settings:
 
     # ── OpenAI ────────────────────────────────────────────────
     OPENAI_API_KEY: str | None = os.environ.get("OPENAI_API_KEY")
+    LLM_MODEL:     str        = "gpt-4o-mini"
+    EMBEDDING_MODEL:   str        = "text-embedding-3-large"
+    EMBEDDING_DIMENSIONS: int      = 3072
 
     def __init__(self) -> None:
         # Buat semua direktori yang dibutuhkan saat startup

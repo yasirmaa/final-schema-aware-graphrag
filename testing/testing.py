@@ -1,22 +1,22 @@
 """
-testing-1.py
-Graph RAG — Integration test script untuk system Graph RAG (tanpa vector).
+testing.py
+Graph RAG — Integration test script untuk system Graph RAG (dengan vector).
 
 Menguji full pipeline:
   1. Upload JSON dataset
   2. Process (normalize + mapping + build graph)
-  3. Query (NL2Cypher)
+  3. Query (NL2Cypher + Adaptive Retrieval)
   4. Get dataset info
   5. List datasets
   6. Delete dataset
 
 Usage:
-    python testing-1.py <path_to_json_file>
-    python testing-1.py ../data_1/negara.json
-    python testing-1.py ../data_1/negara.json --skip-process
-    python testing-1.py ../data_1/negara.json --dataset-id abc123
-    python testing-1.py ../data_1/negara.json --skip-process --dataset-id abc123
-    python testing-1.py ../data_1/negara.json --delete-after
+    python testing.py <path_to_json_file>
+    python testing.py ../data_1/negara.json
+    python testing.py ../data_1/negara.json --skip-queries
+    python testing.py --dataset-id abc123
+    python testing.py ../data_1/negara.json --delete-after
+    python testing.py --list-datasets
 """
 
 import sys
@@ -30,58 +30,41 @@ import requests
 BASE_URL = "http://localhost:8000/api/v1"
 
 QUESTIONS = [
-    # negara.json
+    # countries.json
     "Apa ibu kota resmi dari negara Italia?",
     "Mata uang apa yang digunakan oleh Bhutan, dan apa simbolnya?",
-    "Negara apa saja yang berbatasan langsung dengan Laos?",
+    # "Negara apa saja yang berbatasan langsung dengan Laos?",
     # "Berapa luas wilayah Australia dalam km²?",
     # "Berapa total populasi gabungan semua negara yang berada di region Oceania?",
     # "Negara mana yang memiliki luas wilayah terkecil dari seluruh data yang tersedia?",
-    # "Berapa jumlah negara di dataset ini yang tidak memiliki negara tetangga (borders kosong)?",
     # "Negara mana dengan populasi terbesar di antara negara-negara dalam region Americas?",
+    # "Kira-kira kalau kita ngelihat luas wilayah sama total penduduknya, Jepang ini tergolong negara yang padat dan sumpek, atau malah kerasa luas dan sepi ya? Tolong analisis dong berdasarkan datanya.",
     # "Jika saya ingin berwisata ke Italia dan ingin membayar menggunakan mata uang yang sama di negara tetangganya, negara mana saja yang bisa saya kunjungi tanpa perlu menukar uang?",
-    # "Apakah saya bisa menggunakan Australian Dollar jika berkunjung ke Tuvalu?",
-    # "populasi antigua berapa sih?",
-    # "negara mana saja yang menggunakan bahasa inggris?",
-    # "apa nama mata uang antigua?"
-    # "negara mana di amerika yang memiliki populasi terkecil?"
+    # "Jika dari Indonesia, lebih barat inggris atau italia? Tolong jelaskan dengan data yang ada.",
     
     # tenants.json
     # "Di kavling berapakah tenant Cibus Spesial Geprek berada?",
-    # "Jam berapa tenant Dapur Sotome mulai buka dan tutup?",
+    # "Jam berapa tenant FoodLab Drink mulai buka dan tutup?",
     # "Berapa harga menu NASI AYAM GEPREK MOZARELLA di Cibus Spesial Geprek?",
     # "Siapa nama pemilik dari tenant Siomay In'am dan berapa nomor teleponnya?",
     # "Berapa total jumlah transaksi berhasil dari semua tenant yang terdaftar dalam data?",
     # "Tenant mana yang memiliki jumlah item menu paling banyak?",
     # "Berapa rata-rata harga seluruh menu yang tersedia di tenant Cibus Spesial Geprek?",
-    # "Berapa jumlah menu yang statusnya tidak siap (isReady = 0) di seluruh tenant?",
-    # "Apakah tenant Cibus Spesial Geprek masih bisa melayani pembelian jika saya datang pada pukul 19:00?",
+    # "Apakah tenant Cibus Spesial Geprek masih bisa melayani pembelian jika saya datang pada pukul 7 malam?",
+    # "Apa menu paling lengkap yang dijual Jagir Catering?",
     # "Menu apa yang paling cocok untuk saya pesan di Cibus Spesial Geprek jika saya menyukai makanan pedas namun ingin pilihan yang paling terjangkau?",
-
-    # covid.json
-    # "Berapa total kasus COVID-19 yang tercatat di Argentina?",
-    # "Berapa jumlah kematian akibat COVID-19 di Afghanistan?",
-    # "Berapa angka kasus per satu juta penduduk di negara Andorra?",
-    # "Berada di benua manakah negara Albania menurut data COVID ini?",
-    # "Berapa total kasus aktif COVID-19 dari seluruh negara yang terdaftar dalam dataset?",
-    # "Negara mana yang memiliki angka kematian per satu juta penduduk (deathsPerOneMillion) tertinggi dalam dataset?",
-    # "Berapa total jumlah tes COVID-19 yang dilakukan oleh negara-negara di benua Afrika dalam dataset ini?",
-    # "Negara mana yang memiliki jumlah kasus aktif tertinggi dalam dataset ini?",
-    # "Berdasarkan rasio kesembuhan terhadap total kasus, negara mana dalam dataset ini yang tampaknya paling berhasil menangani pandemi COVID-19?",
-    # "Apakah negara dengan jumlah tes yang sangat sedikit seperti Algeria dan Western Sahara kemungkinan besar mengalami underreporting kasus dibandingkan negara dengan kapasitas testing tinggi seperti Argentina?",
-
+    
     # news.json
-    # "Siapa nama kosmonot Rusia yang dilaporkan meninggal dunia setelah memecahkan rekor tinggal di luar angkasa selama 437 hari?",
-    # "Berapa jumlah dosis vaksin booster spesifik Omicron yang telah dipesan oleh Amerika Serikat untuk musim gugur?",
-    # "Di mana tepatnya jenazah petugas kebersihan berusia 63 tahun ditemukan setelah dilaporkan hilang selama empat hari?",
-    # "Siapa sutradara dari film dokumenter berjudul 'Mija' yang mengangkat kompleksitas kisah anak dari imigran?",
-    # "Berapa banyak berita dalam dataset tersebut yang diklasifikasikan ke dalam kategori 'WORLD NEWS', dan siapa saja penulisnya?",
-    # "Sebutkan jurnalis (authors) yang menulis lebih dari satu artikel pada dataset ini beserta kategori berita yang mereka tulis!",
-    # "Berapa jumlah total artikel yang diterbitkan tepat pada tanggal 21 September 2022, dan apa saja topik utama dari artikel-artikel tersebut?",
-    # "Berita mana yang membahas tentang hukuman berat atau sanksi seumur hidup akibat tindakan kekerasan fisik terhadap petugas di fasilitas transportasi?",
-    # "Temukan artikel yang menyoroti tentang gerakan atau kampanye untuk menentang diskriminasi di sebuah ajang olahraga internasional tingkat dunia.",
-    # "Sebutkan peristiwa-peristiwa dalam berita yang berkaitan dengan ancaman cuaca ekstrem atau badai besar, serta wilayah mana saja yang terdampak.",
-    # "Apa saja insiden protes atau unjuk rasa yang dilatarbelakangi oleh ketidakpuasan terhadap tokoh politik tertentu berdasarkan kumpulan berita tersebut?"
+    # "Siapa penulis artikel dengan judul \"GOP's Health Care Bill Would Drive Up Unintended Pregnancies, Make Abortions Unaffordable\"?",
+    # "Pada tanggal berapa artikel \"Candace Parker Reveals She's Married With A Baby On The Way\" dipublikasikan?",
+    # "Apa deskripsi singkat dari artikel \"Americans Don't Trust Iran To Stick To A Nuclear Deal\"?",
+    # "Artikel mana yang ditulis oleh Dominique Mosbergen dan masuk ke kategori apa?",
+    # "Berapa jumlah artikel per kategori dalam dataset ini?",
+    # "Kategori apa yang paling banyak memiliki artikel tanpa nama penulis (authors kosong)?",
+    # "Artikel-artikel apa saja yang diterbitkan pada tahun 2017, dan dari kategori apa saja?",
+    # "Berikan artikel yang membahas terkait donald trump",
+    # "Apakah ada artikel yang membahas kemenangan Oscar Kobe Bryant yang terasa kontroversial?",
+    # "Kalau aku pengen baca artikel kesehatan, tapi nyarinya yang terbitnya sebelum tahun 2013, di data itu ada nggak opsinya?",
 ]
 
 # ═══════════════════════════════════════════════════════════════
@@ -127,62 +110,26 @@ def health_check() -> bool:
         return False
 
 
-def upload_file(file_path: Path) -> str:
-    """Upload JSON file dan return dataset_id."""
+def upload_file(file_path: Path, rebuild_graph: bool = True, build_vectors: bool = True) -> str:
+    """Upload JSON file + jalankan full pipeline ingest, return dataset_id."""
     _print_separator("UPLOAD")
     print(f"📤 Uploading: {file_path.name}")
+    print(f"   rebuild_graph={rebuild_graph}, build_vectors={build_vectors}")
     
     with open(file_path, "rb") as f:
         files = {"file": (file_path.name, f, "application/json")}
-        r = requests.post(f"{BASE_URL}/upload", files=files)
+        data_form = {
+            "rebuild_graph": str(rebuild_graph).lower(),
+            "build_vectors": str(build_vectors).lower(),
+        }
+        r = requests.post(f"{BASE_URL}/upload", files=files, data=data_form)
 
     r.raise_for_status()
     data = r.json()
     _print_json(data)
-    print(f"\n✅ dataset_id: {data['dataset_id']}")
-    print(f"   filename: {data['filename']}")
-    return data["dataset_id"]
-
-
-def process_dataset(dataset_id: str, mapping_override: dict = None) -> dict: # type: ignore
-    """Jalankan process pipeline (normalize + mapping + graph)."""
-    _print_separator("PROCESS")
-    print("⏳ Building knowledge graph (normalize + mapping + graph)...")
-    print("   Ini bisa memakan waktu beberapa menit tergantung ukuran data...")
-
-    start = time.time()
-    
-    payload = {}
-    if mapping_override:
-        payload["mapping_override"] = mapping_override
-    
-    r = requests.post(f"{BASE_URL}/process/{dataset_id}", json=payload, timeout=600)
-    elapsed = time.time() - start
-
-    if r.status_code != 200:
-        print(f"\n❌ HTTP {r.status_code}")
-        try:
-            error_data = r.json()
-            print(f"Error: {error_data}")
-        except:
-            print(f"Response: {r.text[:500]}")
-        r.raise_for_status()
-    
-    data = r.json()
-    _print_json(data)
-
-    # Summary
-    norm = data.get("normalize", {})
-    mapp = data.get("mapping", {})
-    grph = data.get("graph", {})
-    
-    print(f"\n📊 Process Summary ({elapsed:.1f}s):")
-    print(f"   Normalize → {norm.get('status')} | {norm.get('list_count', 0)} lists | {norm.get('total_records', 0)} records")
-    print(f"   Mapping   → {mapp.get('status')} | {mapp.get('mode', '')} | source={mapp.get('source', '')}")
-    print(f"   Graph     → {grph.get('status')} | {grph.get('total_nodes', 0)} nodes | {grph.get('total_relationships', 0)} rels")
-    print(f"   Overall   → {data.get('overall_status')} — {data.get('message')}")
-
-    return data
+    print(f"\n✅ dataset_id: {data['upload']['dataset_id']}")
+    print(f"   filename: {data['upload']['filename']}")
+    return data["upload"]["dataset_id"]
 
 
 def query_single(
@@ -190,7 +137,7 @@ def query_single(
     question: str,
     verbose: bool = True,
 ) -> dict:
-    """Jalankan single query via NL2Cypher."""
+    """Jalankan single query via NL2Cypher + Adaptive Retrieval."""
     
     payload = {
         "dataset_id": dataset_id,
@@ -208,6 +155,9 @@ def query_single(
         print(f"\n❓ {question}")
         print(f"💬 {data.get('answer', '—')[:300]}")
         
+        search_mode = data.get('search_mode', 'N/A')
+        print(f"   [Mode]   {search_mode}")
+        
         cypher = data.get('cypher_query', '')
         if cypher:
             print(f"   [Cypher] {cypher[:100]}{'...' if len(cypher) > 100 else ''}")
@@ -215,7 +165,8 @@ def query_single(
         tokens = data.get('tokens', {})
         if tokens:
             print(f"   [Tokens] Total: {tokens.get('total_tokens', 0)} "
-                  f"(prompt: {tokens.get('prompt_tokens', 0)}, "
+                  f"(embed: {tokens.get('embedding_tokens', 0)}, "
+                  f"prompt: {tokens.get('prompt_tokens', 0)}, "
                   f"completion: {tokens.get('completion_tokens', 0)})")
         
         print(f"   [Latency] {data.get('latency_ms', elapsed*1000):.0f}ms")
@@ -281,52 +232,24 @@ def get_dataset_info(dataset_id: str) -> dict:
     
     if meta := data.get("meta"):
         print(f"\nMetadata:")
-        print(f"  Created: {meta.get('created_at')}")
-        print(f"  Processed: {meta.get('processed_at')}")
-        norm = meta.get("normalize", {})
-        if norm:
-            print(f"  Lists: {norm.get('list_count')}")
-            print(f"  Total records: {norm.get('total_records')}")
+        print(f"  Created: {data.get('created_at')}")
+        print(f"  Processed: {data.get('processed_at')}")
+        print(f"  Records: {meta.get('records', 0)}")
+        print(f"  Lists: {meta.get('list_count', 0)}")
+        print(f"  Total records: {meta.get('total_records', 0)}")
+        print(f"  Mapping Mode: {meta.get('mapping_mode', '')}")
+        print(f"  Mapping Tokens: {meta.get('mapping_tokens', 0)}")
+        if vec_idx := meta.get('vec_index_name'):
+            print(f"  Vector Index: {vec_idx}")
+        if ft_idx := meta.get('ft_index_name'):
+            print(f"  Fulltext Index: {ft_idx}")
+        if node_label := meta.get('node_label'):
+            print(f"  Node Label: {node_label}")
     
     if mapping := data.get("mapping"):
-        print(f"\nMapping Mode: {mapping.get('context', 'N/A')}")
+        print(f"\nMapping keys: {', '.join(mapping.keys())[:100]}...")
     
     return data
-
-
-def list_datasets() -> dict:
-    """List semua datasets yang ada."""
-    _print_separator("LIST DATASETS")
-    
-    r = requests.get(f"{BASE_URL}/datasets")
-    r.raise_for_status()
-    data = r.json()
-    
-    datasets = data.get("datasets", [])
-    print(f"Total datasets: {len(datasets)}\n")
-    
-    for ds in datasets:
-        print(f"  • {ds.get('dataset_id')}")
-        print(f"    Status: {ds.get('status')}")
-        print(f"    Created: {ds.get('created_at')}")
-        print()
-    
-    return data
-
-
-def delete_dataset(dataset_id: str):
-    """Delete dataset dari system."""
-    _print_separator("DELETE DATASET")
-    print(f"🗑️  Deleting dataset: {dataset_id}")
-    
-    r = requests.delete(f"{BASE_URL}/dataset/{dataset_id}")
-    r.raise_for_status()
-    data = r.json()
-    
-    _print_json(data)
-    print(f"\n✅ Dataset {dataset_id} deleted.")
-    return data
-
 
 # ═══════════════════════════════════════════════════════════════
 # SAVE RESULTS
@@ -337,6 +260,7 @@ def save_results(results: list[dict], output_path: str, dataset_id: str):
     # Hitung total tokens across all queries
     total_prompt_tokens = 0
     total_completion_tokens = 0
+    total_embedding_tokens = 0
     total_tokens = 0
     
     for result in results:
@@ -344,6 +268,7 @@ def save_results(results: list[dict], output_path: str, dataset_id: str):
             tokens = result["response"].get("tokens", {})
             total_prompt_tokens += tokens.get("prompt_tokens", 0)
             total_completion_tokens += tokens.get("completion_tokens", 0)
+            total_embedding_tokens += tokens.get("embedding_tokens", 0)
             total_tokens += tokens.get("total_tokens", 0)
     
     output = {
@@ -352,6 +277,7 @@ def save_results(results: list[dict], output_path: str, dataset_id: str):
         "succeeded": sum(1 for r in results if r["status"] == "ok"),
         "failed": sum(1 for r in results if r["status"] == "error"),
         "token_summary": {
+            "total_embedding_tokens": total_embedding_tokens,
             "total_prompt_tokens": total_prompt_tokens,
             "total_completion_tokens": total_completion_tokens,
             "total_tokens": total_tokens,
@@ -360,9 +286,11 @@ def save_results(results: list[dict], output_path: str, dataset_id: str):
     }
     with open(output_path, "w", encoding="utf-8") as f:
         json.dump(output, f, indent=2, ensure_ascii=False)
+    
     print(f"\n💾 Results saved → {output_path}")
     print(f"\n📊 Token Summary:")
     print(f"   Total tokens: {total_tokens}")
+    print(f"   Embedding tokens: {total_embedding_tokens}")
     print(f"   Prompt tokens: {total_prompt_tokens}")
     print(f"   Completion tokens: {total_completion_tokens}")
 
@@ -389,7 +317,7 @@ def parse_args():
     parser.add_argument(
         "--skip-process",
         action="store_true",
-        help="Skip process step (requires --dataset-id)"
+        help="(Deprecated) Processing now runs automatically during upload"
     )
     parser.add_argument(
         "--skip-queries",
@@ -432,22 +360,11 @@ def parse_args():
 def main():
     args = parse_args()
 
-    # ── List datasets ──────────────────────────────────────────
-    if args.list_datasets:
-        if not health_check():
-            sys.exit(1)
-        list_datasets()
-        return
-
     # ── Validate args ──────────────────────────────────────────
     if not args.dataset_id and not args.file:
         print("❌ Provide a JSON file path or --dataset-id.")
-        print("   Usage: python testing-1.py ../data_1/negara.json")
-        print("          python testing-1.py --list-datasets")
-        sys.exit(1)
-
-    if args.skip_process and not args.dataset_id:
-        print("❌ --skip-process requires --dataset-id.")
+        print("   Usage: python testing.py ../data_1/negara.json")
+        print("          python testing.py --list-datasets")
         sys.exit(1)
 
     if args.file:
@@ -460,23 +377,34 @@ def main():
     if not health_check():
         sys.exit(1)
 
-    # ── Upload ─────────────────────────────────────────────────
+    # ── Upload (includes full pipeline) ───────────────────────
     if args.dataset_id:
         dataset_id = args.dataset_id
         print(f"\n♻️  Reusing dataset_id: {dataset_id}")
     else:
-        dataset_id = upload_file(file_path)  # type: ignore
-
-    # ── Process ────────────────────────────────────────────────
-    if not args.skip_process:
-        process_data = process_dataset(dataset_id)
-        overall = process_data.get("overall_status", "")
-        if overall == "failed":
-            print("\n❌ Process failed. Aborting queries.")
-            sys.exit(1)
-        elif overall == "partial":
-            print(f"\n⚠️  Process partial (graph build failed, but mapping OK)")
-            print("   Queries may still work if graph already exists.")
+        print("\n⏳ Uploading and processing dataset (normalize + mapping + graph + embed)...")
+        print("   This may take a few minutes depending on data size...")
+        
+        # Upload endpoint otomatis menjalankan full pipeline secara synchronous
+        dataset_id = upload_file(
+            file_path,  # type: ignore
+            rebuild_graph=True,
+            build_vectors=True,
+        )
+        
+        # Get processed response to check status
+        try:
+            info = get_dataset_info(dataset_id)
+            status = info.get("status")
+            if status == "processed":
+                print(f"✅ Dataset uploaded and processed successfully.")
+            elif status == "failed":
+                print(f"\n❌ Upload/Process failed. Aborting.")
+                sys.exit(1)
+            else:
+                print(f"⚠️  Dataset status: {status}")
+        except Exception as e:
+            print(f"⚠️  Could not verify dataset status: {e}")
 
     # ── Get dataset info ───────────────────────────────────────
     if not args.skip_info:
@@ -495,14 +423,18 @@ def main():
         )
 
         # Save results
-        output_path = args.output or f"results_{dataset_id}.json"
+        if args.output:
+            output_path = args.output
+        else:
+            # ensure results dir exists and prefix filename with timestamp
+            ts = time.strftime('%Y%m%d_%H%M%S')
+            results_dir = Path("results")
+            results_dir.mkdir(parents=True, exist_ok=True)
+            output_path = str(results_dir / f"{ts}_{dataset_id}.json")
+
         save_results(results, output_path, dataset_id)
     else:
         print("\n⏭️  Queries skipped.")
-
-    # ── Optional delete ────────────────────────────────────────
-    if args.delete_after:
-        delete_dataset(dataset_id)
 
     print(f"\n✅ Done. dataset_id={dataset_id}\n")
 

@@ -1,0 +1,24 @@
+{
+  "dataset_id": "38de0536",
+  "total": 2,
+  "succeeded": 0,
+  "failed": 2,
+  "token_summary": {
+    "total_embedding_tokens": 0,
+    "total_prompt_tokens": 0,
+    "total_completion_tokens": 0,
+    "total_tokens": 0
+  },
+  "results": [
+    {
+      "question": "Apa ibu kota resmi dari negara Italia?",
+      "status": "error",
+      "response": null
+    },
+    {
+      "question": "Mata uang apa yang digunakan oleh Bhutan, dan apa simbolnya?",
+      "status": "error",
+      "response": null
+    }
+  ]
+}

@@ -6,7 +6,7 @@ PERUBAHAN:
   ISU 5  — _embed_query() return (embedding, tokens), masuk token_history
   ISU 6  — Semua messages pakai ChatCompletionMessageParam (Pylance clean)
   ISU 7  — count_tokens() dead code dihapus
-  ISU 8  — Import EMBED_MODEL, EMBED_DIMENSIONS dari app.embedder (single source)
+  ISU 8  — Import EMBEDDING_MODEL, EMBEDDING_DIMENSIONS dari app.embedder (single source)
   ISU 15 — retrieve_contexts_only() untuk Hybrid RAG context fusion
 
 ARSITEKTUR ADAPTIVE RETRIEVAL:
@@ -34,10 +34,7 @@ import re
 from openai import OpenAI
 from openai.types.chat import ChatCompletionMessageParam
 from neo4j import GraphDatabase
-
-# ISU 8: Import dari satu-satunya sumber kebenaran
-from app.embedder import EMBED_MODEL, EMBED_DIMENSIONS
-
+from app.core.config import settings
 
 # ─────────────────────────────────────────────────────────────
 # PROMPT UTAMA
@@ -172,7 +169,7 @@ ORDER BY score DESC
 CATATAN:
   - Ganti <identifier_property>, REL_TYPE, RelatedLabel, <prop> dengan nilai dari schema
   - JANGAN hardcode nilai $vec_index_name — selalu pakai parameter
-""".format(dims=EMBED_DIMENSIONS)
+""".format(dims=settings.EMBEDDING_DIMENSIONS)
 
 
 # ─────────────────────────────────────────────────────────────
@@ -306,13 +303,13 @@ class NL2CypherEngine:
         Embed teks query → (embedding, tokens).
         tokens dari response.usage.total_tokens (ground truth API).
         """
-        resp   = self.client.embeddings.create(model=EMBED_MODEL, input=[text])
+        resp   = self.client.embeddings.create(model=settings.EMBEDDING_MODEL, input=[text])
         tokens = resp.usage.total_tokens
 
         self.total_embedding_tokens += tokens
         self.token_history.append({
             "step":              "embed_query",
-            "model":             EMBED_MODEL,
+            "model":             settings.EMBEDDING_MODEL,
             "prompt_tokens":     0,
             "completion_tokens": 0,
             "embedding_tokens":  tokens,
@@ -357,7 +354,7 @@ class NL2CypherEngine:
             {"role": "user",   "content": question},
         ]
         response = self.client.chat.completions.create(
-            model="gpt-4o-mini",
+            model=settings.LLM_MODEL,
             messages=messages,
             temperature=0,
             max_tokens=1000,
@@ -369,7 +366,7 @@ class NL2CypherEngine:
         self.total_completion_tokens += ct
         self.token_history.append({
             "step":              "generate_cyphers",
-            "model":             "gpt-4o-mini",
+            "model":             settings.LLM_MODEL,
             "prompt_tokens":     pt,
             "completion_tokens": ct,
             "embedding_tokens":  0,
@@ -412,7 +409,7 @@ class NL2CypherEngine:
             {"role": "user",   "content": prompt},
         ]
         response = self.client.chat.completions.create(
-            model="gpt-4o-mini",
+            model=settings.LLM_MODEL,
             messages=messages,
             temperature=0,
             max_tokens=500,
@@ -424,7 +421,7 @@ class NL2CypherEngine:
         self.total_completion_tokens += ct
         self.token_history.append({
             "step":              "fix_cypher",
-            "model":             "gpt-4o-mini",
+            "model":             settings.LLM_MODEL,
             "prompt_tokens":     pt,
             "completion_tokens": ct,
             "embedding_tokens":  0,
@@ -545,7 +542,7 @@ class NL2CypherEngine:
             {"role": "user",   "content": context},
         ]
         response = self.client.chat.completions.create(
-            model="gpt-4o-mini",
+            model=settings.LLM_MODEL,
             messages=messages,
             temperature=0.3,
             max_tokens=800,
@@ -557,7 +554,7 @@ class NL2CypherEngine:
         self.total_completion_tokens += ct
         self.token_history.append({
             "step":              "synthesize_answer",
-            "model":             "gpt-4o-mini",
+            "model":             settings.LLM_MODEL,
             "prompt_tokens":     pt,
             "completion_tokens": ct,
             "embedding_tokens":  0,

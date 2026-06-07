@@ -2,14 +2,6 @@
 app/embedder.py
 Vector + Fulltext Indexer untuk Neo4j Schema-Aware RAG.
 
-PERUBAHAN:
-  ISU 8  — EMBED_MODEL / EMBED_DIMENSIONS sebagai satu-satunya sumber kebenaran.
-            nl2cypher.py mengimport dari sini (tidak duplikat lagi).
-  ISU 9  — _embed_batch() return (vectors, tokens)
-  ISU 10 — build_for_mapping() return (vec_idx, ft_idx, label, total, tokens) 5-tuple
-  ISU 11 — embed_query() standalone return (vector, tokens)
-  ISU 12 — _create_fulltext_index() schema-aware (hanya string properties dari mapping)
-
 Alur build (/process):
   1. CREATE VECTOR INDEX IF NOT EXISTS  (HNSW cosine)
   2. CREATE FULLTEXT INDEX IF NOT EXISTS (BM25, string props dari mapping)
@@ -23,16 +15,7 @@ from __future__ import annotations
 import os
 from neo4j import GraphDatabase
 from openai import OpenAI
-
-
-# ─────────────────────────────────────────────────────────────
-# CANONICAL EMBEDDING CONSTANTS — SATU-SATUNYA SUMBER
-# nl2cypher.py mengimport dari sini:
-#   from app.embedder import EMBED_MODEL, EMBED_DIMENSIONS
-# ─────────────────────────────────────────────────────────────
-
-EMBED_MODEL      = "text-embedding-3-large"
-EMBED_DIMENSIONS = 3072   # ganti ke 1536 jika pakai text-embedding-3-small
+from app.core.config import settings
 
 
 # ─────────────────────────────────────────────────────────────
@@ -48,7 +31,7 @@ def embed_query(text: str, api_key: str | None = None) -> tuple[list[float], int
         tokens dari response.usage.total_tokens (ground truth API)
     """
     client = OpenAI(api_key=api_key or os.environ.get("OPENAI_API_KEY"))
-    resp   = client.embeddings.create(model=EMBED_MODEL, input=[text])
+    resp   = client.embeddings.create(model=settings.EMBEDDING_MODEL, input=[text])
     return resp.data[0].embedding, resp.usage.total_tokens
 
 
@@ -144,14 +127,14 @@ class VectorIndexer:
             FOR (n:{node_label}) ON (n.embedding)
             OPTIONS {{
                 indexConfig: {{
-                    `vector.dimensions`: {EMBED_DIMENSIONS},
+                    `vector.dimensions`: {settings.EMBEDDING_DIMENSIONS},
                     `vector.similarity_function`: 'cosine'
                 }}
             }}
         """
         with self.driver.session() as s:
             s.run(cypher)  # type: ignore
-        print(f"  ✅ Vector index '{index_name}' siap (dim={EMBED_DIMENSIONS})")
+        print(f"  ✅ Vector index '{index_name}' siap (dim={settings.EMBEDDING_DIMENSIONS})")
 
     # ── Step B ────────────────────────────────────────────────
 
@@ -216,7 +199,7 @@ class VectorIndexer:
         Batch embedding via OpenAI API.
         Returns (vectors, tokens) — tokens ground truth dari response.usage.
         """
-        resp        = self.client.embeddings.create(model=EMBED_MODEL, input=texts)
+        resp        = self.client.embeddings.create(model=settings.EMBEDDING_MODEL, input=texts)
         sorted_data = sorted(resp.data, key=lambda e: e.index)
         return [item.embedding for item in sorted_data], resp.usage.total_tokens
 
