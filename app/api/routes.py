@@ -291,7 +291,7 @@ async def upload_dataset(file: UploadFile = File(...)):
 
     normalized_content = json.dumps(parsed).encode("utf-8")
 
-    dataset_id  = uuid.uuid4().hex[:12]
+    dataset_id  = uuid.uuid4().hex[:8]
     dataset_dir = _upload_dir(dataset_id)
     dataset_dir.mkdir(parents=True, exist_ok=True)
 

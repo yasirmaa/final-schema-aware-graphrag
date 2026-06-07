@@ -27,25 +27,44 @@ from pathlib import Path
 
 import requests
 
-BASE_URL = "http://localhost:8000/api/v1"
+BASE_URL = "http://localhost:8001/api/v1"
 
 QUESTIONS = [
-    # negara.json
-    # "Apa ibu kota resmi dari negara Italia?",
-    # "Mata uang apa yang digunakan oleh Bhutan, dan apa simbolnya?",
-    # "Negara apa saja yang berbatasan langsung dengan Laos?",
+    # countries.json
+    "Apa ibu kota resmi dari negara Italia?",
+    "Mata uang apa yang digunakan oleh Bhutan, dan apa simbolnya?",
+    "Negara apa saja yang berbatasan langsung dengan Laos?",
+    "Berapa luas wilayah Australia dalam km²?",
+    "Berapa total populasi gabungan semua negara yang berada di region Oceania?",
+    "Negara mana yang memiliki luas wilayah terkecil dari seluruh data yang tersedia?",
+    "Negara mana dengan populasi terbesar di antara negara-negara dalam region Americas?",
+    "Kira-kira kalau kita ngelihat luas wilayah sama total penduduknya, Jepang ini tergolong negara yang padat dan sumpek, atau malah kerasa luas dan sepi ya? Tolong analisis dong berdasarkan datanya.",
+    "Jika saya ingin berwisata ke Italia dan ingin membayar menggunakan mata uang yang sama di negara tetangganya, negara mana saja yang bisa saya kunjungi tanpa perlu menukar uang?",
+    "Jika dari Indonesia, lebih barat inggris atau italia? Tolong jelaskan dengan data yang ada.",
     
-    # new.json
-    "Siapa penulis artikel dengan judul \"GOP's Health Care Bill Would Drive Up Unintended Pregnancies, Make Abortions Unaffordable\"?",
-    "Pada tanggal berapa artikel \"Candace Parker Reveals She's Married With A Baby On The Way\" dipublikasikan?",
-    "Apa deskripsi singkat dari artikel \"Americans Don't Trust Iran To Stick To A Nuclear Deal\"?",
+    # tenants.json
+    # "Di kavling berapakah tenant Cibus Spesial Geprek berada?",
+    # "Jam berapa tenant FoodLab Drink mulai buka dan tutup?",
+    # "Berapa harga menu NASI AYAM GEPREK MOZARELLA di Cibus Spesial Geprek?",
+    # "Siapa nama pemilik dari tenant Siomay In'am dan berapa nomor teleponnya?",
+    # "Berapa total jumlah transaksi berhasil dari semua tenant yang terdaftar dalam data?",
+    # "Tenant mana yang memiliki jumlah item menu paling banyak?",
+    # "Berapa rata-rata harga seluruh menu yang tersedia di tenant Cibus Spesial Geprek?",
+    # "Apakah tenant Cibus Spesial Geprek masih bisa melayani pembelian jika saya datang pada pukul 7 malam?",
+    # "Apa menu paling lengkap yang dijual Jagir Catering?",
+    # "Menu apa yang paling cocok untuk saya pesan di Cibus Spesial Geprek jika saya menyukai makanan pedas namun ingin pilihan yang paling terjangkau?",
+    
+    # news.json
+    # "Siapa penulis artikel dengan judul \"GOP's Health Care Bill Would Drive Up Unintended Pregnancies, Make Abortions Unaffordable\"?",
+    # "Pada tanggal berapa artikel \"Candace Parker Reveals She's Married With A Baby On The Way\" dipublikasikan?",
+    # "Apa deskripsi singkat dari artikel \"Americans Don't Trust Iran To Stick To A Nuclear Deal\"?",
     # "Artikel mana yang ditulis oleh Dominique Mosbergen dan masuk ke kategori apa?",
-    # "Berapa jumlah artikel per kategori (POLITICS, TRAVEL, WELLNESS, ENTERTAINMENT, STYLE & BEAUTY) dalam dataset ini?",
+    # "Berapa jumlah artikel per kategori dalam dataset ini?",
     # "Kategori apa yang paling banyak memiliki artikel tanpa nama penulis (authors kosong)?",
     # "Artikel-artikel apa saja yang diterbitkan pada tahun 2017, dan dari kategori apa saja?",
-    # "Artikel mana saja yang membahas isu kesehatan masyarakat atau kebijakan medis, meskipun tidak selalu berlabel kategori WELLNESS?",
-    # "Berita-berita apa yang secara tematik berkaitan dengan isu lingkungan hidup atau perubahan iklim?",
-    # "Artikel mana yang memiliki nada atau konten yang mencerminkan kekhawatiran terhadap kebebasan individu atau hak-hak sipil?"
+    # "Berikan artikel yang membahas terkait donald trump",
+    # "Apakah ada artikel yang membahas kemenangan Oscar Kobe Bryant yang terasa kontroversial?",
+    # "Kalau aku pengen baca artikel kesehatan, tapi nyarinya yang terbitnya sebelum tahun 2013, di data itu ada nggak opsinya?",
 ]
 
 # ═══════════════════════════════════════════════════════════════
@@ -435,7 +454,15 @@ def main():
         )
 
         # Save results
-        output_path = args.output or f"results_{dataset_id}.json"
+        if args.output:
+            output_path = args.output
+        else:
+            # ensure results dir exists and prefix filename with timestamp
+            ts = time.strftime('%Y%m%d_%H%M%S')
+            results_dir = Path("results")
+            results_dir.mkdir(parents=True, exist_ok=True)
+            output_path = str(results_dir / f"{ts}_{dataset_id}.json")
+
         save_results(results, output_path, dataset_id)
     else:
         print("\n⏭️  Queries skipped.")

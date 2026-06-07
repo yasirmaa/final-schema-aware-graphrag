@@ -31,8 +31,8 @@ from openai import OpenAI
 #   from app.embedder import EMBED_MODEL, EMBED_DIMENSIONS
 # ─────────────────────────────────────────────────────────────
 
-EMBED_MODEL      = "text-embedding-3-small"
-EMBED_DIMENSIONS = 1536   # ganti ke 3072 jika pakai text-embedding-3-large
+EMBED_MODEL      = "text-embedding-3-large"
+EMBED_DIMENSIONS = 3072   # ganti ke 1536 jika pakai text-embedding-3-small
 
 
 # ─────────────────────────────────────────────────────────────

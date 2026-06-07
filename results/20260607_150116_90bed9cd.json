@@ -1,0 +1,277 @@
+{
+  "dataset_id": "90bed9cd",
+  "total": 10,
+  "succeeded": 10,
+  "failed": 0,
+  "token_summary": {
+    "total_embedding_tokens": 246,
+    "total_prompt_tokens": 21233,
+    "total_completion_tokens": 1519,
+    "total_tokens": 22998
+  },
+  "results": [
+    {
+      "question": "Apa ibu kota resmi dari negara Italia?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "90bed9cd",
+        "query": "Apa ibu kota resmi dari negara Italia?",
+        "answer": "Tidak ada data ditemukan untuk pertanyaan ini.",
+        "cypher_query": "MATCH (c:Country {commonName: 'Italia'}) RETURN c.capital",
+        "latency_ms": 2026.81,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 1444,
+          "completion_tokens": 47,
+          "embedding_tokens": 13,
+          "total_tokens": 1504,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [],
+        "timestamp": "2026-06-07T15:00:15.740259"
+      }
+    },
+    {
+      "question": "Mata uang apa yang digunakan oleh Bhutan, dan apa simbolnya?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "90bed9cd",
+        "query": "Mata uang apa yang digunakan oleh Bhutan, dan apa simbolnya?",
+        "answer": "Bhutan menggunakan dua mata uang, yaitu:\n\n1. **Bhutanese ngultrum** (simbol: **Nu.**)\n2. **Indian rupee** (simbol: **₹**) \n\nKedua mata uang ini beredar di Bhutan.",
+        "cypher_query": "MATCH (c:Country {commonName: 'Bhutan'})-[:HAS_CURRENCY]->(cur:Currency) RETURN cur.currencyName, cur.currencySymbol",
+        "latency_ms": 3472.83,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 1735,
+          "completion_tokens": 116,
+          "embedding_tokens": 18,
+          "total_tokens": 1869,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [
+          "{\"cur.currencyName\": \"Bhutanese ngultrum\", \"cur.currencySymbol\": \"Nu.\"}",
+          "{\"cur.currencyName\": \"Indian rupee\", \"cur.currencySymbol\": \"₹\"}"
+        ],
+        "timestamp": "2026-06-07T15:00:21.267476"
+      }
+    },
+    {
+      "question": "Negara apa saja yang berbatasan langsung dengan Laos?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "90bed9cd",
+        "query": "Negara apa saja yang berbatasan langsung dengan Laos?",
+        "answer": "Tidak ada data ditemukan untuk pertanyaan ini.",
+        "cypher_query": "MATCH (c:Country)-[:HAS_CURRENCY]->(cur:Currency) WHERE 'Laos' IN c.borders RETURN c.commonName",
+        "latency_ms": 2189.42,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 1448,
+          "completion_tokens": 65,
+          "embedding_tokens": 13,
+          "total_tokens": 1526,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [],
+        "timestamp": "2026-06-07T15:00:25.484527"
+      }
+    },
+    {
+      "question": "Berapa luas wilayah Australia dalam km²?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "90bed9cd",
+        "query": "Berapa luas wilayah Australia dalam km²?",
+        "answer": "Luas wilayah Australia adalah 7.692.024 km².",
+        "cypher_query": "MATCH (c:Country {commonName: 'Australia'}) RETURN c.area",
+        "latency_ms": 2920.87,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 1674,
+          "completion_tokens": 60,
+          "embedding_tokens": 11,
+          "total_tokens": 1745,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [
+          "{\"c.area\": 7692024.0}"
+        ],
+        "timestamp": "2026-06-07T15:00:30.452252"
+      }
+    },
+    {
+      "question": "Berapa total populasi gabungan semua negara yang berada di region Oceania?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "90bed9cd",
+        "query": "Berapa total populasi gabungan semua negara yang berada di region Oceania?",
+        "answer": "Total populasi gabungan semua negara yang berada di region Oceania adalah 48.059.678.",
+        "cypher_query": "MATCH (c:Country) WHERE c.region = 'Oceania' RETURN sum(c.population) AS total_population",
+        "latency_ms": 3330.76,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 1692,
+          "completion_tokens": 72,
+          "embedding_tokens": 19,
+          "total_tokens": 1783,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [
+          "{\"total_population\": 48059678}"
+        ],
+        "timestamp": "2026-06-07T15:00:35.821879"
+      }
+    },
+    {
+      "question": "Negara mana yang memiliki luas wilayah terkecil dari seluruh data yang tersedia?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "90bed9cd",
+        "query": "Negara mana yang memiliki luas wilayah terkecil dari seluruh data yang tersedia?",
+        "answer": "Negara yang memiliki luas wilayah terkecil adalah **Vatican City**.",
+        "cypher_query": "MATCH (c:Country) RETURN c.commonName ORDER BY c.area ASC LIMIT 1",
+        "latency_ms": 2504.2,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 1691,
+          "completion_tokens": 68,
+          "embedding_tokens": 21,
+          "total_tokens": 1780,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [
+          "{\"c.commonName\": \"Vatican City\"}"
+        ],
+        "timestamp": "2026-06-07T15:00:40.363887"
+      }
+    },
+    {
+      "question": "Negara mana dengan populasi terbesar di antara negara-negara dalam region Americas?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "90bed9cd",
+        "query": "Negara mana dengan populasi terbesar di antara negara-negara dalam region Americas?",
+        "answer": "Negara dengan populasi terbesar di region Americas adalah **Amerika Serikat** dengan jumlah populasi sekitar **340.110.988** jiwa.",
+        "cypher_query": "MATCH (c:Country) WHERE c.region = 'Americas' RETURN c.commonName, c.population ORDER BY c.population DESC LIMIT 1",
+        "latency_ms": 2990.19,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 1712,
+          "completion_tokens": 94,
+          "embedding_tokens": 21,
+          "total_tokens": 1827,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [
+          "{\"c.commonName\": \"United States\", \"c.population\": 340110988}"
+        ],
+        "timestamp": "2026-06-07T15:00:45.421214"
+      }
+    },
+    {
+      "question": "Kira-kira kalau kita ngelihat luas wilayah sama total penduduknya, Jepang ini tergolong negara yang padat dan sumpek, atau malah kerasa luas dan sepi ya? Tolong analisis dong berdasarkan datanya.",
+      "status": "ok",
+      "response": {
+        "dataset_id": "90bed9cd",
+        "query": "Kira-kira kalau kita ngelihat luas wilayah sama total penduduknya, Jepang ini tergolong negara yang padat dan sumpek, atau malah kerasa luas dan sepi ya? Tolong analisis dong berdasarkan datanya.",
+        "answer": "Berdasarkan data yang diperoleh, kepadatan penduduk Jepang adalah sekitar **326 orang per km²**. Berikut adalah analisisnya:\n\n1. **Kepadatan Penduduk**: \n   - Dengan kepadatan sebesar 326 orang per km², Jepang tergolong sebagai negara dengan kepadatan penduduk yang cukup tinggi. \n   - Ini menunjukkan bahwa banyak orang tinggal di area yang relatif kecil, yang dapat menciptakan kesan \"padat\" dan \"sumpek\" di daerah perkotaan.\n\n2. **Perbandingan**: \n   - Untuk konteks, negara-negara dengan kepadatan penduduk tinggi seperti Singapura memiliki kepadatan lebih dari 8.000 orang per km², sementara negara-negara yang lebih sepi seperti Kanada memiliki kepadatan di bawah 4 orang per km².\n\n3. **Kesimpulan**: \n   - Meskipun Jepang memiliki luas wilayah yang cukup besar, kepadatan penduduknya menunjukkan bahwa banyak area, terutama di kota-kota besar, dapat terasa padat dan ramai.\n\nSecara keseluruhan, Jepang dapat dianggap sebagai negara yang padat dan sumpek, terutama di daerah perkotaan.",
+        "cypher_query": "MATCH (c:Country {commonName: 'Japan'}) RETURN c.population / c.area AS population_density",
+        "latency_ms": 10066.99,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 1758,
+          "completion_tokens": 290,
+          "embedding_tokens": 61,
+          "total_tokens": 2109,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [
+          "{\"population_density\": 326.01275368454475}"
+        ],
+        "timestamp": "2026-06-07T15:00:57.559468"
+      }
+    },
+    {
+      "question": "Jika saya ingin berwisata ke Italia dan ingin membayar menggunakan mata uang yang sama di negara tetangganya, negara mana saja yang bisa saya kunjungi tanpa perlu menukar uang?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "90bed9cd",
+        "query": "Jika saya ingin berwisata ke Italia dan ingin membayar menggunakan mata uang yang sama di negara tetangganya, negara mana saja yang bisa saya kunjungi tanpa perlu menukar uang?",
+        "answer": "Jika Anda berwisata ke Italia dan ingin menggunakan mata uang yang sama (Euro) di negara tetangganya, berikut adalah negara-negara yang dapat Anda kunjungi tanpa perlu menukar uang:\n\n1. **Vatican City**\n2. **San Marino**\n3. **Monaco**\n4. **Andorra**\n5. **Slovenia**\n6. **Croatia**\n7. **France**\n8. **Spain**\n9. **Germany**\n10. **Austria**\n\nSelain itu, ada juga beberapa negara lain di Eropa dan wilayah sekitarnya yang menggunakan Euro, seperti:\n\n- **Belgium**\n- **Portugal**\n- **Greece**\n- **Ireland**\n- **Finland**\n\nDengan demikian, Anda memiliki banyak pilihan untuk menjelajahi negara-negara yang menggunakan Euro sebagai mata uang resmi.",
+        "cypher_query": "MATCH (c:Country)-[:HAS_CURRENCY]->(cur:Currency) WHERE cur.currencyName = 'Euro' AND c.commonName <> 'Italy' RETURN c.commonName",
+        "latency_ms": 4727.46,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 2250,
+          "completion_tokens": 240,
+          "embedding_tokens": 46,
+          "total_tokens": 2536,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [
+          "{\"c.commonName\": \"Mayotte\"}",
+          "{\"c.commonName\": \"Saint Barthélemy\"}",
+          "{\"c.commonName\": \"Vatican City\"}",
+          "{\"c.commonName\": \"Lithuania\"}",
+          "{\"c.commonName\": \"Ireland\"}",
+          "{\"c.commonName\": \"Finland\"}",
+          "{\"c.commonName\": \"Luxembourg\"}",
+          "{\"c.commonName\": \"Saint Pierre and Miquelon\"}",
+          "{\"c.commonName\": \"Latvia\"}",
+          "{\"c.commonName\": \"Kosovo\"}",
+          "{\"c.commonName\": \"Belgium\"}",
+          "{\"c.commonName\": \"Montenegro\"}",
+          "{\"c.commonName\": \"Slovakia\"}",
+          "{\"c.commonName\": \"French Guiana\"}",
+          "{\"c.commonName\": \"Réunion\"}",
+          "{\"c.commonName\": \"Germany\"}",
+          "{\"c.commonName\": \"Malta\"}",
+          "{\"c.commonName\": \"Croatia\"}",
+          "{\"c.commonName\": \"Netherlands\"}",
+          "{\"c.commonName\": \"Saint Martin\"}",
+          "{\"c.commonName\": \"Slovenia\"}",
+          "{\"c.commonName\": \"Guadeloupe\"}",
+          "{\"c.commonName\": \"Andorra\"}",
+          "{\"c.commonName\": \"Greece\"}",
+          "{\"c.commonName\": \"French Southern and Antarctic Lands\"}",
+          "{\"c.commonName\": \"Portugal\"}",
+          "{\"c.commonName\": \"Estonia\"}",
+          "{\"c.commonName\": \"Åland Islands\"}",
+          "{\"c.commonName\": \"Austria\"}",
+          "{\"c.commonName\": \"Monaco\"}",
+          "{\"c.commonName\": \"France\"}",
+          "{\"c.commonName\": \"Spain\"}",
+          "{\"c.commonName\": \"Martinique\"}",
+          "{\"c.commonName\": \"San Marino\"}",
+          "{\"c.commonName\": \"Cyprus\"}"
+        ],
+        "timestamp": "2026-06-07T15:01:04.345122"
+      }
+    },
+    {
+      "question": "Jika dari Indonesia, lebih barat inggris atau italia? Tolong jelaskan dengan data yang ada.",
+      "status": "ok",
+      "response": {
+        "dataset_id": "90bed9cd",
+        "query": "Jika dari Indonesia, lebih barat inggris atau italia? Tolong jelaskan dengan data yang ada.",
+        "answer": "Untuk menentukan negara mana yang lebih barat dari Indonesia, kita perlu melihat koordinat lintang dan bujur dari Italia dan Inggris.\n\n1. **Koordinat**:\n   - **Italia**: \n     - Lintang: 42.83\n     - Bujur: 12.83\n   - **Inggris**: \n     - Lintang: 54.0\n     - Bujur: -2.0\n\n2. **Analisis Bujur**:\n   - Bujur Italia (12.83) adalah positif, yang berarti berada di belahan timur.\n   - Bujur Inggris (-2.0) adalah negatif, yang berarti berada di belahan barat.\n\n3. **Kesimpulan**:\n   - Inggris lebih barat dibandingkan Italia jika dilihat dari koordinat bujur. \n\nDengan demikian, dari Indonesia, Inggris lebih barat dibandingkan Italia.",
+        "cypher_query": "CALL db.index.vector.queryNodes($vec_index_name, 5, $query_embedding) YIELD node AS c, score RETURN c.commonName, score ORDER BY score DESC | MATCH (c:Country {commonName: 'Indonesia'}) RETURN c.borders | MATCH (c:Country)-[:HAS_NAME]->(n:Name) WHERE c.commonName IN ['United Kingdom', 'Italy'] RETURN c.commonName, c.latlng",
+        "latency_ms": 10203.5,
+        "search_mode": "vector",
+        "tokens": {
+          "prompt_tokens": 5829,
+          "completion_tokens": 467,
+          "embedding_tokens": 23,
+          "total_tokens": 6319,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [
+          "{\"c.borders\": [\"TLS\", \"MYS\", \"PNG\"]}",
+          "{\"c.commonName\": \"Italy\", \"c.latlng\": [42.83333333, 12.83333333]}",
+          "{\"c.commonName\": \"United Kingdom\", \"c.latlng\": [54.0, -2.0]}"
+        ],
+        "timestamp": "2026-06-07T15:01:16.596871"
+      }
+    }
+  ]
+}
