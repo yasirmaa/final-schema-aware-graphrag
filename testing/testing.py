@@ -31,8 +31,8 @@ BASE_URL = "http://localhost:8000/api/v1"
 
 QUESTIONS = [
     # countries.json
-    "Apa ibu kota resmi dari negara Italia?",
-    "Mata uang apa yang digunakan oleh Bhutan, dan apa simbolnya?",
+    # "Apa ibu kota resmi dari negara Italia?",
+    # "Mata uang apa yang digunakan oleh Bhutan, dan apa simbolnya?",
     # "Negara apa saja yang berbatasan langsung dengan Laos?",
     # "Berapa luas wilayah Australia dalam km²?",
     # "Berapa total populasi gabungan semua negara yang berada di region Oceania?",
@@ -55,16 +55,16 @@ QUESTIONS = [
     # "Menu apa yang paling cocok untuk saya pesan di Cibus Spesial Geprek jika saya menyukai makanan pedas namun ingin pilihan yang paling terjangkau?",
     
     # news.json
-    # "Siapa penulis artikel dengan judul \"GOP's Health Care Bill Would Drive Up Unintended Pregnancies, Make Abortions Unaffordable\"?",
-    # "Pada tanggal berapa artikel \"Candace Parker Reveals She's Married With A Baby On The Way\" dipublikasikan?",
-    # "Apa deskripsi singkat dari artikel \"Americans Don't Trust Iran To Stick To A Nuclear Deal\"?",
-    # "Artikel mana yang ditulis oleh Dominique Mosbergen dan masuk ke kategori apa?",
-    # "Berapa jumlah artikel per kategori dalam dataset ini?",
-    # "Kategori apa yang paling banyak memiliki artikel tanpa nama penulis (authors kosong)?",
-    # "Artikel-artikel apa saja yang diterbitkan pada tahun 2017, dan dari kategori apa saja?",
-    # "Berikan artikel yang membahas terkait donald trump",
-    # "Apakah ada artikel yang membahas kemenangan Oscar Kobe Bryant yang terasa kontroversial?",
-    # "Kalau aku pengen baca artikel kesehatan, tapi nyarinya yang terbitnya sebelum tahun 2013, di data itu ada nggak opsinya?",
+    "Siapa penulis artikel dengan judul \"GOP's Health Care Bill Would Drive Up Unintended Pregnancies, Make Abortions Unaffordable\"?",
+    "Pada tanggal berapa artikel \"Candace Parker Reveals She's Married With A Baby On The Way\" dipublikasikan?",
+    "Apa deskripsi singkat dari artikel \"Americans Don't Trust Iran To Stick To A Nuclear Deal\"?",
+    "Artikel mana yang ditulis oleh Dominique Mosbergen dan masuk ke kategori apa?",
+    "Berapa jumlah artikel per kategori dalam dataset ini?",
+    "Kategori apa yang paling banyak memiliki artikel tanpa nama penulis (authors kosong)?",
+    "Artikel-artikel apa saja yang diterbitkan pada tahun 2017, dan dari kategori apa saja?",
+    "Berikan artikel yang membahas terkait donald trump",
+    "Apakah ada artikel yang membahas kemenangan Oscar Kobe Bryant yang terasa kontroversial?",
+    "Kalau aku pengen baca artikel kesehatan, tapi nyarinya yang terbitnya sebelum tahun 2013, di data itu ada nggak opsinya?",
 ]
 
 # ═══════════════════════════════════════════════════════════════
@@ -110,7 +110,7 @@ def health_check() -> bool:
         return False
 
 
-def upload_file(file_path: Path, rebuild_graph: bool = True, build_vectors: bool = True) -> str:
+def upload_and_process(file_path: Path, rebuild_graph: bool = True, build_vectors: bool = True) -> tuple[str, dict]:
     """Upload JSON file + jalankan full pipeline ingest, return dataset_id."""
     _print_separator("UPLOAD")
     print(f"📤 Uploading: {file_path.name}")
@@ -118,18 +118,21 @@ def upload_file(file_path: Path, rebuild_graph: bool = True, build_vectors: bool
     
     with open(file_path, "rb") as f:
         files = {"file": (file_path.name, f, "application/json")}
+        # FastAPI Form(bool) expects lowercase "true"/"false" strings
         data_form = {
-            "rebuild_graph": str(rebuild_graph).lower(),
-            "build_vectors": str(build_vectors).lower(),
+            "rebuild_graph": "true" if rebuild_graph else "false",
+            "build_vectors": "true" if build_vectors else "false",
         }
         r = requests.post(f"{BASE_URL}/upload", files=files, data=data_form)
 
+    if r.status_code == 422:
+            print(f"\n❌ DETAIL ERROR 422: {r.text}\n")
     r.raise_for_status()
     data = r.json()
     _print_json(data)
-    print(f"\n✅ dataset_id: {data['upload']['dataset_id']}")
-    print(f"   filename: {data['upload']['filename']}")
-    return data["upload"]["dataset_id"]
+    print(f"\n✅ dataset_id: {data['dataset_id']}")
+    print(f"   filename: {data['filename']}")
+    return data["dataset_id"], data
 
 
 def query_single(
@@ -255,7 +258,7 @@ def get_dataset_info(dataset_id: str) -> dict:
 # SAVE RESULTS
 # ═══════════════════════════════════════════════════════════════
 
-def save_results(results: list[dict], output_path: str, dataset_id: str):
+def save_results(results: list[dict], output_path: str, dataset_id: str, upload_process_data: dict | None = None):
     """Save query results ke JSON file."""
     # Hitung total tokens across all queries
     total_prompt_tokens = 0
@@ -265,7 +268,12 @@ def save_results(results: list[dict], output_path: str, dataset_id: str):
     
     for result in results:
         if result["status"] == "ok" and result.get("response"):
-            tokens = result["response"].get("tokens", {})
+            # Handle both dict and nested Pydantic model structure
+            tokens_data = result["response"].get("tokens", {})
+            if isinstance(tokens_data, dict):
+                tokens = tokens_data
+            else:
+                tokens = tokens_data.__dict__ if hasattr(tokens_data, '__dict__') else {}
             total_prompt_tokens += tokens.get("prompt_tokens", 0)
             total_completion_tokens += tokens.get("completion_tokens", 0)
             total_embedding_tokens += tokens.get("embedding_tokens", 0)
@@ -273,9 +281,13 @@ def save_results(results: list[dict], output_path: str, dataset_id: str):
     
     output = {
         "dataset_id": dataset_id,
-        "total": len(results),
-        "succeeded": sum(1 for r in results if r["status"] == "ok"),
-        "failed": sum(1 for r in results if r["status"] == "error"),
+        "mode": "Hybrid RAG",
+        "upload_and_process": upload_process_data or {},
+        "query_stats": {
+            "total": len(results),
+            "succeeded": sum(1 for r in results if r["status"] == "ok"),
+            "failed": sum(1 for r in results if r["status"] == "error"),
+        },
         "token_summary": {
             "total_embedding_tokens": total_embedding_tokens,
             "total_prompt_tokens": total_prompt_tokens,
@@ -285,7 +297,7 @@ def save_results(results: list[dict], output_path: str, dataset_id: str):
         "results": results,
     }
     with open(output_path, "w", encoding="utf-8") as f:
-        json.dump(output, f, indent=2, ensure_ascii=False)
+        json.dump(output, f, indent=2, ensure_ascii=False, default=str)
     
     print(f"\n💾 Results saved → {output_path}")
     print(f"\n📊 Token Summary:")
@@ -377,6 +389,8 @@ def main():
     if not health_check():
         sys.exit(1)
 
+    upload_process_data = None
+    
     # ── Upload (includes full pipeline) ───────────────────────
     if args.dataset_id:
         dataset_id = args.dataset_id
@@ -386,11 +400,16 @@ def main():
         print("   This may take a few minutes depending on data size...")
         
         # Upload endpoint otomatis menjalankan full pipeline secara synchronous
-        dataset_id = upload_file(
+        dataset_id, upload_process_data = upload_and_process(
             file_path,  # type: ignore
             rebuild_graph=True,
             build_vectors=True,
         )
+        
+        # Convert upload response to dict if it's not already
+        if upload_process_data and not isinstance(upload_process_data, dict):
+            # Handle Pydantic model to dict conversion
+            upload_process_data = json.loads(json.dumps(upload_process_data, default=str))
         
         # Get processed response to check status
         try:
@@ -432,7 +451,7 @@ def main():
             results_dir.mkdir(parents=True, exist_ok=True)
             output_path = str(results_dir / f"{ts}_{dataset_id}.json")
 
-        save_results(results, output_path, dataset_id)
+        save_results(results, output_path, dataset_id, upload_process_data)
     else:
         print("\n⏭️  Queries skipped.")
 

@@ -2,13 +2,6 @@
 app/nl2cypher.py
 NL2Cypher Query Engine — Schema-Aware Adaptive Retrieval.
 
-PERUBAHAN:
-  ISU 5  — _embed_query() return (embedding, tokens), masuk token_history
-  ISU 6  — Semua messages pakai ChatCompletionMessageParam (Pylance clean)
-  ISU 7  — count_tokens() dead code dihapus
-  ISU 8  — Import EMBEDDING_MODEL, EMBEDDING_DIMENSIONS dari app.embedder (single source)
-  ISU 15 — retrieve_contexts_only() untuk Hybrid RAG context fusion
-
 ARSITEKTUR ADAPTIVE RETRIEVAL:
   LLM memilih strategi berdasarkan pertanyaan + schema + capabilities:
     A. Pure Cypher struktural  → agregasi, filter, relasi eksplisit
@@ -49,44 +42,61 @@ Tugas Anda: mengkonversi pertanyaan natural language menjadi satu atau lebih Cyp
 ## Aturan Wajib Penulisan Cypher
 
 ### 1. IDENTIFIER — WAJIB gunakan property identifier dari schema
-   BENAR : MATCH (c:Country {{commonName: 'Indonesia'}})
-   SALAH : MATCH (c:Country {{name: 'Indonesia'}})
+CONTOH — jika schema menunjukkan:
+    Node Utama: (:Country)
+    Identifier : commonName
+    Maka:
+    BENAR : MATCH (c:Country {{commonName: 'Indonesia'}})
+    SALAH : MATCH (c:Country {{name: 'Indonesia'}})     ← 'name' tidak ada di schema
+    SALAH : MATCH (c:Country {{country: 'Indonesia'}})  ← bukan identifier
 
 ### 2. RETURN — hanya property yang ADA di schema (case-sensitive)
 
 ### 3. ALIAS — SELALU beri alias pada setiap node
-   BENAR : MATCH (c:Country)
-   SALAH : MATCH (:Country)
+    BENAR : MATCH (c:Country)
+    SALAH : MATCH (:Country)
 
-### 4. PROPERTY — akses via alias
-   BENAR : RETURN avg(c.deaths), c.name
-   SALAH : RETURN avg(deaths), name
+### 4. PROPERTY — selalu akses via alias
+    BENAR : RETURN avg(c.deaths), c.name
+    SALAH : RETURN avg(deaths), name
 
 ### 5. AGREGASI
-   sum(), avg(), count(), min(), max()
+    sum(), avg(), count(), min(), max()
 
 ### 6. LIMIT — superlative: minimal 5 data
-   BENAR : ORDER BY c.area ASC LIMIT 5
+    BENAR : ORDER BY c.area ASC LIMIT 5
 
 ### 7. ORDER BY — sesuai konteks; jika tidak jelas, pakai identifier
 
 ### 8. FILTER
-   BENAR : WHERE c.continent = 'Asia'
-   SALAH : WHERE continent = 'Asia'
+    BENAR : WHERE c.continent = 'Asia'
+    SALAH : WHERE continent = 'Asia'
 
-### 9. MULTI NODE — gunakan pola relasi
-   MATCH (c:Country)-[:HAS_CURRENCY]->(cur:Currency)
+
+### 9. MULTI NODE — jika butuh data dari node berelasi
+    MATCH (c:Country)-[:HAS_CURRENCY]->(cur:Currency)
+    RETURN c.name, cur.name
 
 ### 10. JOIN NODE — via relasi, BUKAN property match
-   BENAR : MATCH (c:Country)-[:HAS_INFO]->(ci:CountryInfo)
-   SALAH : MATCH (c:Country) MATCH (ci:CountryInfo) WHERE ci.id = c.id
+    BENAR : MATCH (c:Country)-[:HAS_INFO]->(ci:CountryInfo)
+    SALAH : MATCH (c:Country) MATCH (ci:CountryInfo) WHERE ci.id = c.id
 
 ### 11. SUBQUERY — gunakan WITH
-   BENAR : MATCH (ref:Country {{name: 'X'}}) WITH ref.value AS rv
-           MATCH (c:Country) WHERE c.value > rv
+    BENAR : MATCH (ref:Country {{name: 'X'}}) WITH ref.value AS rv
+            MATCH (c:Country) WHERE c.value > rv
 
-### 12. MULTI QUERY — jika butuh data dari entitas berbeda, buat query terpisah
-
+### 12. MULTI QUERY — jika pertanyaan butuh data dari lebih dari satu entitas terpisah
+    - Buat query terpisah untuk setiap entitas/data yang dibutuhkan
+    - Beri label deskriptif pada setiap query agar mudah diidentifikasi
+    - KHUSUSNYA untuk relasi berbasis array atau perbandingan antara dua entitas
+    Contoh: "Siapa pemilik dan semua menu di Cibus?" → 2 query:
+    Query 1 (label: "data_pemilik") → ambil data owner
+    Query 2 (label: "data_menu")   → ambil semua menu
+    
+    Contoh: "Apakah A dan B berbatasan?" → 2 query:
+    Query 1 (label: "batas_a") → MATCH (x:Country {commonName: 'A'}) RETURN x.commonName, x.borders
+    Query 2 (label: "batas_b") → MATCH (y:Country {commonName: 'B'}) RETURN y.commonName, y.borders
+    
 ### 13. DISAMBIGUATION — jika nilai bisa masuk ke > 1 property, buat Multi Query
 
 ### 14. OUTPUT FORMAT — HANYA JSON array
@@ -98,15 +108,24 @@ Tugas Anda: mengkonversi pertanyaan natural language menjadi satu atau lebih Cyp
     ]
     - Satu query → tetap array dengan satu elemen
     - label: snake_case, deskriptif
-
+    - WAJIB KELUARKAN HANYA JSON.
+    - DILARANG MEMBERIKAN TEKS PENJELASAN, PENGANTAR, ATAU KESIMPULAN.
+    
 ### 15. APOSTROPHE / TANDA PETIK DALAM STRING VALUE
     Jika nilai property mengandung tanda petik tunggal (apostrof), contoh: "She's", "Don't", "GOP's":
 
     WAJIB gunakan double quote untuk string tersebut:
-      BENAR : MATCH (c:Article {headline: "Candace Parker Reveals She's Married"})
-      SALAH : MATCH (c:Article {headline: 'Candace Parker Reveals She\'s Married'})
-      SALAH : MATCH (c:Article {headline: 'Candace Parker Reveals She's Married'})
-      
+    BENAR : MATCH (c:Article {headline: "Candace Parker Reveals She's Married"})
+    SALAH : MATCH (c:Article {headline: 'Candace Parker Reveals She\'s Married'})
+    SALAH : MATCH (c:Article {headline: 'Candace Parker Reveals She's Married'})
+
+### 16. TRANSLASI KEYWORD (BAHASA SESUAI SCHEMA)
+    Jika pertanyaan menggunakan bahasa non-Inggris (misal: Bahasa Indonesia) tetapi entitas/data di schema menggunakan bahasa Inggris, WAJIB terjemahkan entitas tersebut ke bahasa yang sesuai dengan isi database sebelum dimasukkan ke dalam Cypher Query.
+    CONTOH: 
+    - "Italia" harus dicari sebagai "Italy"
+    - "Inggris" harus dicari sebagai "United Kingdom"
+    - "Jepang" harus dicari sebagai "Japan"
+
 CATATAN ARRAY PROPERTIES:
     Jika property adalah array (borders, languages, dll):
     - JANGAN filter dengan WHERE ... IN
@@ -176,7 +195,9 @@ CATATAN:
 # PROMPTS LAINNYA
 # ─────────────────────────────────────────────────────────────
 
-CYPHER_FIX_PROMPT = """Cypher berikut menghasilkan error saat dijalankan di Neo4j.
+CYPHER_FIX_PROMPT = """Anda adalah ahli Neo4j Cypher Query Language.
+Tugas Anda: memperbaiki Cypher yang error menjadi satu atau lebih Cypher query yang valid.
+Cypher berikut menghasilkan error saat dijalankan di Neo4j.
 
 Pertanyaan asal  : {question}
 Label query      : {label}
@@ -195,27 +216,26 @@ Jika nilai property mengandung apostrof (She's, Don't, GOP's, dll):
   JANGAN gunakan single quote → {{headline: 'She\\'s Example'}} ← SALAH
 
 
-Perbaiki Cypher. Kembalikan HANYA JSON:
-{{
-  "label": "{label}",
-  "cypher": "<cypher yang sudah diperbaiki>"
-}}
+PERBAIKI CYPHER. JANGAN JAWAB DALAM BAHASA ALAMI, JAWAB HANYA DENGAN JSON. BOLEH 2 CYPHER JIKA PERLU, TAPI PASTIKAN SEMUA CYPHER VALID DAN SESUAI SCHEMA. JANGAN MASUKKAN PENJELASAN ATAU CATATAN LAIN DI LUAR JSON.:
+OUTPUT FORMAT — HANYA JSON array
+[
+    {{
+        "label": "nama_deskriptif_query",
+        "cypher": "MATCH ... RETURN ..."
+    }}
+]
+- WAJIB KELUARKAN HANYA JSON.
+- DILARANG MEMBERIKAN TEKS PENJELASAN, PENGANTAR, ATAU KESIMPULAN.
 """
 
-ANSWER_SYSTEM_PROMPT = """
-Anda adalah asisten yang menjawab pertanyaan berdasarkan hasil query database.
-Gunakan Bahasa Indonesia yang jelas, ringkas, dan informatif.
+ANSWER_SYSTEM_PROMPT = """Kamu adalah asisten yang membantu menjawab pertanyaan berdasarkan data yang diberikan.
 
-Aturan:
-1. Gunakan hanya data yang diberikan.
-2. Format angka besar dengan pemisah ribuan (1.000.000).
-3. Hasil kosong/null: sampaikan tidak tersedia, beri info umum jika relevan.
-4. Hasil ≤ 20 baris: tampilkan lengkap.
-5. Hasil > 20 baris: ringkasan insight + maksimal 10-15 contoh.
-6. Daftar panjang: fokus pada insight/tren.
-7. Format rapi: penomoran atau bullet jika perlu.
-8. Hindari jawaban panjang tanpa nilai tambah.
-"""
+Instruksi:
+1. Jawab HANYA berdasarkan konteks yang diberikan
+2. Jika jawaban tidak ada dalam konteks, katakan "Saya tidak menemukan informasi tersebut dalam data"
+3. Jangan mengarang informasi di luar konteks
+4. Jawab secara ringkas dan langsung
+5. Format angka dengan tepat"""
 
 
 # ─────────────────────────────────────────────────────────────
@@ -354,7 +374,7 @@ class NL2CypherEngine:
             {"role": "user",   "content": question},
         ]
         response = self.client.chat.completions.create(
-            model=settings.LLM_MODEL,
+            model="gpt-4o",
             messages=messages,
             temperature=0,
             max_tokens=1000,
@@ -366,7 +386,7 @@ class NL2CypherEngine:
         self.total_completion_tokens += ct
         self.token_history.append({
             "step":              "generate_cyphers",
-            "model":             settings.LLM_MODEL,
+            "model":             "gpt-4o",
             "prompt_tokens":     pt,
             "completion_tokens": ct,
             "embedding_tokens":  0,
@@ -375,7 +395,12 @@ class NL2CypherEngine:
 
         raw = (response.choices[0].message.content or "").strip()
         raw = raw.replace("```json", "").replace("```", "").strip()
-
+        
+        import re
+        json_match = re.search(r'\[.*\]', raw, re.DOTALL)
+        
+        if json_match:
+            raw = json_match.group(0)
         try:
             parsed = json.loads(raw)
             return [parsed] if isinstance(parsed, dict) else parsed
@@ -409,7 +434,7 @@ class NL2CypherEngine:
             {"role": "user",   "content": prompt},
         ]
         response = self.client.chat.completions.create(
-            model=settings.LLM_MODEL,
+            model="gpt-4o",
             messages=messages,
             temperature=0,
             max_tokens=500,
@@ -421,7 +446,7 @@ class NL2CypherEngine:
         self.total_completion_tokens += ct
         self.token_history.append({
             "step":              "fix_cypher",
-            "model":             settings.LLM_MODEL,
+            "model":             "gpt-4o",
             "prompt_tokens":     pt,
             "completion_tokens": ct,
             "embedding_tokens":  0,

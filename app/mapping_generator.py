@@ -91,19 +91,41 @@ Object di DALAM object lain → parent_label = label node induknya → masuk chi
         properties: [common, official]
         child_nodes:
           - field: "nativeName", label: "NativeName", parent_label: "Name"
+            ← induk adalah Name, BUKAN Country
 
   Graph: (Country)-[:HAS_NAME]->(Name)-[:HAS_NATIVE_NAME]->(NativeName)
 
   SALAH:
     (Country)-[:HAS_NATIVE_NAME]->(NativeName)  ← lompat hierarki
 
-### 3C — DEPENDENT vs SHARED (WAJIB untuk setiap related_node)
+### 3C — DEPENDENT vs SHARED (WAJIB ditentukan untuk setiap related_node)
+
+Setiap related_node WAJIB punya field "dependent" berisi true atau false.
+
+Pertanyaan penentu:
+  "Jika dua parent berbeda punya item dengan key yang sama,
+   apakah item itu merupakan entitas yang SAMA?"
 
   YA    → dependent: false  (SHARED)
   TIDAK → dependent: true   (DEPENDENT)
 
-SHARED: Language "eng" dishare antar negara.
-DEPENDENT: NativeName "eng" milik Malaysia ≠ milik Antigua.
+SHARED (dependent: false):
+  Language "eng" milik Indonesia = Language "eng" milik Australia
+  → Satu node :Language dishare, banyak Country berelasi ke sana.
+
+  Currency "USD" milik Panama = Currency "USD" milik Ekuador
+  → Satu node :Currency, banyak Country terhubung.
+
+DEPENDENT (dependent: true):
+  NativeName "eng" milik Malaysia ≠ NativeName "eng" milik Antigua
+  → Node berbeda meski key sama. Konten berbeda per negara.
+
+  Address milik User A ≠ Address milik User B
+  → Node berbeda meski field kotanya sama.
+
+Panduan cepat:
+  Entitas master/referensi (bahasa, mata uang, kategori, negara) → SHARED
+  Data milik/terikat eksklusif ke satu parent (nama asli, alamat, detail kontak) → DEPENDENT
 
 ---
 ## NODE UTAMA (main_node)

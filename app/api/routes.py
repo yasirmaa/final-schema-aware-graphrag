@@ -27,7 +27,6 @@ from app.models.schemas import (
     QueryRequest,
     QueryResponse,
     TokenUsage,
-    UploadInfo,
     UploadProcessResponse,
 )
 from app.services.pipeline import (
@@ -95,12 +94,14 @@ async def upload_and_process(
         except Exception as exc:
             raise HTTPException(status_code=422, detail=f"JSON tidak valid: {exc}")
 
-    if not isinstance(parsed, list):
-        parsed = [parsed]
-
-    for i, item in enumerate(parsed):
-        if not isinstance(item, dict):
-            raise HTTPException(status_code=422, detail=f"Item ke-{i} bukan object JSON.")
+# Validasi hanya dilakukan jika root data berupa list (array)
+    if isinstance(parsed, list):
+        for i, item in enumerate(parsed):
+            if not isinstance(item, dict):
+                raise HTTPException(status_code=422, detail=f"Item ke-{i} di dalam array bukan object JSON.")
+    # Jika bukan list dan bukan dict (misal root-nya cuma string/angka)
+    elif not isinstance(parsed, dict):
+        raise HTTPException(status_code=422, detail="Root JSON harus berupa Object {...} atau Array of Objects [{...}].")
 
     override_dict: dict | None = None
     if mapping_override:
@@ -190,12 +191,10 @@ async def upload_and_process(
     latency_ms = round(elapsed * 1000, 2)
 
     return UploadProcessResponse(
-        upload         = UploadInfo(
-            dataset_id = dataset_id,
-            filename   = file.filename,
-            file_size  = len(normalized_content),
-            records    = len(parsed),
-        ),
+        dataset_id = dataset_id,
+        filename   = file.filename,
+        file_size  = len(normalized_content),
+        records    = len(parsed),
         normalize      = normalize_status,
         mapping        = mapping_status,
         graph          = graph_status,

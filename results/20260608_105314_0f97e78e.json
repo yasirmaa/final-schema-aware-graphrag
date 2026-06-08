@@ -1,0 +1,310 @@
+{
+  "dataset_id": "0f97e78e",
+  "mode": "Hybrid RAG",
+  "upload_and_process": {
+    "dataset_id": "0f97e78e",
+    "filename": "tenants.json",
+    "file_size": 244699,
+    "records": 1,
+    "normalize": {
+      "status": "success",
+      "list_count": 1,
+      "total_records": 35,
+      "lists": {
+        "tenants": 35
+      },
+      "warnings": [],
+      "message": "1 list, 35 records."
+    },
+    "mapping": {
+      "status": "success",
+      "source": "llm",
+      "mode": "single-entity",
+      "main_node": "Tenant",
+      "related_nodes": 2,
+      "entities": [],
+      "cross_relations": 0,
+      "warnings": [
+        "⚠️  identifier_property 'id' tidak ditemukan di main_node.properties"
+      ],
+      "message": "Mapping [single-entity] dari sumber: llm.",
+      "mapping_tokens": 4652
+    },
+    "graph": {
+      "status": "success",
+      "rebuilt": true,
+      "total_nodes": 514,
+      "total_relationships": 479,
+      "message": "Graph: 514 nodes, 479 relationships."
+    },
+    "embed": {
+      "status": "success",
+      "node_label": "Tenant",
+      "vec_index_name": "vec_tenant",
+      "ft_index_name": "ft_tenant",
+      "total_embedded": 35,
+      "embedding_tokens": 6293,
+      "message": "35 node (:Tenant) di-embed. Vector: 'vec_tenant', Fulltext: 'ft_tenant'."
+    },
+    "overall_status": "success",
+    "elapsed_sec": 24.84,
+    "message": "Pipeline selesai. Dataset siap di-query via POST /query.",
+    "latency_ms": 24840.0,
+    "timestamp": "2026-06-08T10:52:22.477885"
+  },
+  "query_stats": {
+    "total": 10,
+    "succeeded": 10,
+    "failed": 0
+  },
+  "token_summary": {
+    "total_embedding_tokens": 224,
+    "total_prompt_tokens": 27138,
+    "total_completion_tokens": 1127,
+    "total_tokens": 28489
+  },
+  "results": [
+    {
+      "question": "Di kavling berapakah tenant Cibus Spesial Geprek berada?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "0f97e78e",
+        "query": "Di kavling berapakah tenant Cibus Spesial Geprek berada?",
+        "answer": "Tenant Cibus Spesial Geprek berada di kavling 14.",
+        "cypher_query": "MATCH (t:Tenant {namaTenant: 'Cibus Spesial Geprek'}) RETURN t.namaKavling",
+        "latency_ms": 2077.51,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 2251,
+          "completion_tokens": 74,
+          "embedding_tokens": 19,
+          "total_tokens": 2344,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [
+          "{\"t.namaKavling\": \"14\"}"
+        ],
+        "timestamp": "2026-06-08T10:52:30.684092"
+      }
+    },
+    {
+      "question": "Jam berapa tenant FoodLab Drink mulai buka dan tutup?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "0f97e78e",
+        "query": "Jam berapa tenant FoodLab Drink mulai buka dan tutup?",
+        "answer": "Tenant FoodLab Drink mulai buka pada pukul 09:00 dan tutup pada pukul 21:00.",
+        "cypher_query": "MATCH (t:Tenant {namaTenant: 'FoodLab Drink'}) RETURN t.jamBuka, t.jamTutup",
+        "latency_ms": 2266.11,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 2262,
+          "completion_tokens": 80,
+          "embedding_tokens": 15,
+          "total_tokens": 2357,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [
+          "{\"t.jamBuka\": \"09:00:00\", \"t.jamTutup\": \"21:00:00\"}"
+        ],
+        "timestamp": "2026-06-08T10:52:34.976872"
+      }
+    },
+    {
+      "question": "Berapa harga menu NASI AYAM GEPREK MOZARELLA di Cibus Spesial Geprek?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "0f97e78e",
+        "query": "Berapa harga menu NASI AYAM GEPREK MOZARELLA di Cibus Spesial Geprek?",
+        "answer": "Harga menu NASI AYAM GEPREK MOZARELLA di Cibus Spesial Geprek adalah Rp16.000.",
+        "cypher_query": "MATCH (t:Tenant {namaTenant: 'Cibus Spesial Geprek'})-[:HAS_MENU]->(m:Menu {nama: 'NASI AYAM GEPREK MOZARELLA'}) RETURN m.harga",
+        "latency_ms": 3141.05,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 2292,
+          "completion_tokens": 110,
+          "embedding_tokens": 27,
+          "total_tokens": 2429,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [
+          "{\"m.harga\": 16000}"
+        ],
+        "timestamp": "2026-06-08T10:52:40.150813"
+      }
+    },
+    {
+      "question": "Siapa nama pemilik dari tenant Siomay In'am dan berapa nomor teleponnya?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "0f97e78e",
+        "query": "Siapa nama pemilik dari tenant Siomay In'am dan berapa nomor teleponnya?",
+        "answer": "Nama pemilik dari tenant Siomay In'am adalah Inam Siomay dan nomor teleponnya adalah 0881036378877.",
+        "cypher_query": "MATCH (t:Tenant {namaTenant: \"Siomay In'am\"})-[:HAS_PEMILIK]->(p:Pemilik) RETURN p.name, p.phone",
+        "latency_ms": 3516.3,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 5206,
+          "completion_tokens": 166,
+          "embedding_tokens": 21,
+          "total_tokens": 5393,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [
+          "{\"p.name\": \"Inam Siomay\", \"p.phone\": \"0881036378877\"}"
+        ],
+        "timestamp": "2026-06-08T10:52:45.713322"
+      }
+    },
+    {
+      "question": "Berapa total jumlah transaksi berhasil dari semua tenant yang terdaftar dalam data?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "0f97e78e",
+        "query": "Berapa total jumlah transaksi berhasil dari semua tenant yang terdaftar dalam data?",
+        "answer": "Total jumlah transaksi berhasil dari semua tenant yang terdaftar adalah 4.979.",
+        "cypher_query": "MATCH (t:Tenant) RETURN sum(t.transaksiBerhasil) AS totalTransaksiBerhasil",
+        "latency_ms": 2603.06,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 2243,
+          "completion_tokens": 66,
+          "embedding_tokens": 17,
+          "total_tokens": 2326,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [
+          "{\"totalTransaksiBerhasil\": 4979}"
+        ],
+        "timestamp": "2026-06-08T10:52:50.348081"
+      }
+    },
+    {
+      "question": "Tenant mana yang memiliki jumlah item menu paling banyak?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "0f97e78e",
+        "query": "Tenant mana yang memiliki jumlah item menu paling banyak?",
+        "answer": "Tenant yang memiliki jumlah item menu paling banyak adalah \"FoodLab Drink\" dengan 75 item menu.",
+        "cypher_query": "MATCH (t:Tenant)-[:HAS_MENU]->(m:Menu) RETURN t.namaTenant, count(m) AS jumlahMenu ORDER BY jumlahMenu DESC LIMIT 5",
+        "latency_ms": 2908.19,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 2367,
+          "completion_tokens": 87,
+          "embedding_tokens": 11,
+          "total_tokens": 2465,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [
+          "{\"t.namaTenant\": \"FoodLab Drink\", \"jumlahMenu\": 75}",
+          "{\"t.namaTenant\": \"Cibus Spesial Geprek\", \"jumlahMenu\": 38}",
+          "{\"t.namaTenant\": \"Hisana\", \"jumlahMenu\": 30}",
+          "{\"t.namaTenant\": \"Penyetan Ndeso\", \"jumlahMenu\": 27}",
+          "{\"t.namaTenant\": \"Kenari Kitchen (Ayam Geprek Matah, Empal, Udang)\", \"jumlahMenu\": 25}"
+        ],
+        "timestamp": "2026-06-08T10:52:55.296335"
+      }
+    },
+    {
+      "question": "Berapa rata-rata harga seluruh menu yang tersedia di tenant Cibus Spesial Geprek?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "0f97e78e",
+        "query": "Berapa rata-rata harga seluruh menu yang tersedia di tenant Cibus Spesial Geprek?",
+        "answer": "Rata-rata harga seluruh menu yang tersedia di tenant Cibus Spesial Geprek adalah 14.333,33.",
+        "cypher_query": "MATCH (t:Tenant {namaTenant: 'Cibus Spesial Geprek'})-[:HAS_MENU]->(m:Menu) WHERE m.isReady = 1 RETURN avg(m.harga) AS rataRataHarga",
+        "latency_ms": 2267.07,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 2287,
+          "completion_tokens": 108,
+          "embedding_tokens": 25,
+          "total_tokens": 2420,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [
+          "{\"rataRataHarga\": 14333.333333333334}"
+        ],
+        "timestamp": "2026-06-08T10:52:59.604962"
+      }
+    },
+    {
+      "question": "Apakah tenant Cibus Spesial Geprek masih bisa melayani pembelian jika saya datang pada pukul 7 malam?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "0f97e78e",
+        "query": "Apakah tenant Cibus Spesial Geprek masih bisa melayani pembelian jika saya datang pada pukul 7 malam?",
+        "answer": "Cibus Spesial Geprek tutup pada pukul 19:30, jadi tidak bisa melayani pembelian jika Anda datang pada pukul 7 malam.",
+        "cypher_query": "MATCH (t:Tenant {namaTenant: 'Cibus Spesial Geprek'}) RETURN t.jamBuka, t.jamTutup",
+        "latency_ms": 2321.87,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 2292,
+          "completion_tokens": 94,
+          "embedding_tokens": 31,
+          "total_tokens": 2417,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [
+          "{\"t.jamBuka\": \"07:30:00\", \"t.jamTutup\": \"19:30:00\"}"
+        ],
+        "timestamp": "2026-06-08T10:53:03.971360"
+      }
+    },
+    {
+      "question": "Apa menu paling lengkap yang dijual Jagir Catering?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "0f97e78e",
+        "query": "Apa menu paling lengkap yang dijual Jagir Catering?",
+        "answer": "Menu paling lengkap yang dijual oleh Jagir Catering adalah \"Paket E\". Berikut adalah detailnya:\n\n- **Nama**: Paket E\n- **Deskripsi**: Nasi, gudeg, krecek, ayam opor/ayam goreng baput, tahu bacem, telur, sambal matah/sambal bawang/double sambal\n- **Harga**: 15.000\n- **Gambar**: ![Link Gambar](https://foodlabpens.com/storage/images/5KyOQsbP4Hk2g578Z6ztYPJs12hM4Ydy08ut8gES.jpg)",
+        "cypher_query": "MATCH (t:Tenant {namaTenant: 'Jagir Catering'})-[:HAS_MENU]->(m:Menu) RETURN m.nama, m.deskripsi, m.harga, m.kategoriId, m.isReady, m.gambar, m.linkGambar ORDER BY m.nama",
+        "latency_ms": 4044.31,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 3615,
+          "completion_tokens": 225,
+          "embedding_tokens": 15,
+          "total_tokens": 3855,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [
+          "{\"m.nama\": \"Paket A\", \"m.deskripsi\": \"Nasi,Ayam Goreng Baput, lalapan , sambal matah/sambal bawang/double sambal\", \"m.harga\": 12000, \"m.kategoriId\": 1, \"m.isReady\": 1, \"m.gambar\": \"/storage/images/fm73uFdM7V2jidHCwyZASzV5JNLxQIhnh8uKvnMZ.jpg\", \"m.linkGambar\": \"https://foodlabpens.com/storage/images/fm73uFdM7V2jidHCwyZASzV5JNLxQIhnh8uKvnMZ.jpg\"}",
+          "{\"m.nama\": \"Paket B\", \"m.deskripsi\": \"Nasi,Ayam opor,tahu bacem, sambal bawang/sambal matah/double sambel\", \"m.harga\": 12000, \"m.kategoriId\": 1, \"m.isReady\": 1, \"m.gambar\": \"/storage/images/8xhzOFReW2C8LvjGdBZX6Z2w6o7MtPj5svilDVbe.jpg\", \"m.linkGambar\": \"https://foodlabpens.com/storage/images/8xhzOFReW2C8LvjGdBZX6Z2w6o7MtPj5svilDVbe.jpg\"}",
+          "{\"m.nama\": \"Paket C\", \"m.deskripsi\": \"Nasi, gudeg, krecek, tahu bacem 2 biji, sambal matah/sambal bawang/double sambal\", \"m.harga\": 12000, \"m.kategoriId\": 1, \"m.isReady\": 1, \"m.gambar\": \"/storage/images/AVEydKfckShOETuAUKbzXn3aqxwbd3f4IXKB7NSg.jpg\", \"m.linkGambar\": \"https://foodlabpens.com/storage/images/AVEydKfckShOETuAUKbzXn3aqxwbd3f4IXKB7NSg.jpg\"}",
+          "{\"m.nama\": \"Paket D\", \"m.deskripsi\": \"Nasi, gudeg, krecek, ayam opor/ayam goreng baput, tahu bacem, sambal matah/sambal bawang/double sambal\", \"m.harga\": 14000, \"m.kategoriId\": 1, \"m.isReady\": 1, \"m.gambar\": \"/storage/images/eMGzmTh3MYnC3mJwg2yLdACjqnycxU0PllIigQD1.jpg\", \"m.linkGambar\": \"https://foodlabpens.com/storage/images/eMGzmTh3MYnC3mJwg2yLdACjqnycxU0PllIigQD1.jpg\"}",
+          "{\"m.nama\": \"Paket E\", \"m.deskripsi\": \"Nasi, gudeg, krecek, ayam opor/ayam goreng baput, tahu bacem, telur, sambal matah/sambal bawang/double sambal\", \"m.harga\": 15000, \"m.kategoriId\": 1, \"m.isReady\": 1, \"m.gambar\": \"/storage/images/5KyOQsbP4Hk2g578Z6ztYPJs12hM4Ydy08ut8gES.jpg\", \"m.linkGambar\": \"https://foodlabpens.com/storage/images/5KyOQsbP4Hk2g578Z6ztYPJs12hM4Ydy08ut8gES.jpg\"}",
+          "{\"m.nama\": \"Tahu bacem\", \"m.deskripsi\": null, \"m.harga\": 1000, \"m.kategoriId\": 1, \"m.isReady\": 1, \"m.gambar\": \"/storage/images/x6QyomFBMY3WBrmOrUPWSWlaXlGMBt8AJNtkORpg.jpg\", \"m.linkGambar\": \"https://foodlabpens.com/storage/images/x6QyomFBMY3WBrmOrUPWSWlaXlGMBt8AJNtkORpg.jpg\"}",
+          "{\"m.nama\": \"Telur Bacem\", \"m.deskripsi\": \"1 Butir\", \"m.harga\": 3000, \"m.kategoriId\": 1, \"m.isReady\": 1, \"m.gambar\": \"/storage/images/GzU56eyfhY3fOg7EcUzRv9g7G7XfPfHY4L5TY7rc.jpg\", \"m.linkGambar\": \"https://foodlabpens.com/storage/images/GzU56eyfhY3fOg7EcUzRv9g7G7XfPfHY4L5TY7rc.jpg\"}",
+          "{\"m.nama\": \"ayam tanpa nasi\", \"m.deskripsi\": \"ayam goreng / ayam opor ( tanpa nasi ) + sambal\", \"m.harga\": 7000, \"m.kategoriId\": 1, \"m.isReady\": 1, \"m.gambar\": \"/assets/images/default-image.jpg\", \"m.linkGambar\": \"https://foodlabpens.com/assets/images/default-image.jpg\"}",
+          "{\"m.nama\": \"krupuk\", \"m.deskripsi\": \"2 Biji\", \"m.harga\": 1000, \"m.kategoriId\": 1, \"m.isReady\": 1, \"m.gambar\": \"/storage/images/nWMLPuf6FudGUqNRRyXJAQ4KV7KvTXqCYI2EyEV2.jpg\", \"m.linkGambar\": \"https://foodlabpens.com/storage/images/nWMLPuf6FudGUqNRRyXJAQ4KV7KvTXqCYI2EyEV2.jpg\"}"
+        ],
+        "timestamp": "2026-06-08T10:53:10.037240"
+      }
+    },
+    {
+      "question": "Menu apa yang paling cocok untuk saya pesan di Cibus Spesial Geprek jika saya menyukai makanan pedas namun ingin pilihan yang paling terjangkau?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "0f97e78e",
+        "query": "Menu apa yang paling cocok untuk saya pesan di Cibus Spesial Geprek jika saya menyukai makanan pedas namun ingin pilihan yang paling terjangkau?",
+        "answer": "Menu yang paling cocok untuk Anda pesan di Cibus Spesial Geprek adalah \"NASI TELUR BIASA\" dengan harga Rp10.000.",
+        "cypher_query": "MATCH (t:Tenant {namaTenant: 'Cibus Spesial Geprek'})-[:HAS_MENU]->(m:Menu) WHERE m.deskripsi CONTAINS 'pedas' RETURN m.nama, m.harga ORDER BY m.harga ASC LIMIT 1",
+        "latency_ms": 2864.72,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 2323,
+          "completion_tokens": 117,
+          "embedding_tokens": 43,
+          "total_tokens": 2483,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [
+          "{\"m.nama\": \"NASI TELUR BIASA\", \"m.harga\": 10000}"
+        ],
+        "timestamp": "2026-06-08T10:53:14.934159"
+      }
+    }
+  ]
+}

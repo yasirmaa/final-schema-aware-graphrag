@@ -1,0 +1,354 @@
+{
+  "dataset_id": "516f6709",
+  "mode": "Hybrid RAG",
+  "upload_and_process": {
+    "dataset_id": "516f6709",
+    "filename": "news-sample.json",
+    "file_size": 214942,
+    "records": 500,
+    "normalize": {
+      "status": "success",
+      "list_count": 1,
+      "total_records": 500,
+      "lists": {
+        "data": 500
+      },
+      "warnings": [],
+      "message": "1 list, 500 records."
+    },
+    "mapping": {
+      "status": "success",
+      "source": "llm",
+      "mode": "single-entity",
+      "main_node": "Article",
+      "related_nodes": 0,
+      "entities": [],
+      "cross_relations": 0,
+      "warnings": [
+        "⚠️  identifier_property 'link' tidak ditemukan di main_node.properties"
+      ],
+      "message": "Mapping [single-entity] dari sumber: llm.",
+      "mapping_tokens": 2543
+    },
+    "graph": {
+      "status": "success",
+      "rebuilt": true,
+      "total_nodes": 500,
+      "total_relationships": 0,
+      "message": "Graph: 500 nodes, 0 relationships."
+    },
+    "embed": {
+      "status": "success",
+      "node_label": "Article",
+      "vec_index_name": "vec_article",
+      "ft_index_name": "ft_article",
+      "total_embedded": 500,
+      "embedding_tokens": 54896,
+      "message": "500 node (:Article) di-embed. Vector: 'vec_article', Fulltext: 'ft_article'."
+    },
+    "overall_status": "success",
+    "elapsed_sec": 36.42,
+    "message": "Pipeline selesai. Dataset siap di-query via POST /query.",
+    "latency_ms": 36420.0,
+    "timestamp": "2026-06-08T11:00:45.541547"
+  },
+  "query_stats": {
+    "total": 10,
+    "succeeded": 10,
+    "failed": 0
+  },
+  "token_summary": {
+    "total_embedding_tokens": 224,
+    "total_prompt_tokens": 27297,
+    "total_completion_tokens": 1834,
+    "total_tokens": 29355
+  },
+  "results": [
+    {
+      "question": "Siapa penulis artikel dengan judul \"GOP's Health Care Bill Would Drive Up Unintended Pregnancies, Make Abortions Unaffordable\"?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "516f6709",
+        "query": "Siapa penulis artikel dengan judul \"GOP's Health Care Bill Would Drive Up Unintended Pregnancies, Make Abortions Unaffordable\"?",
+        "answer": "Penulis artikel tersebut adalah Laura Bassett dan Jeffrey Young.",
+        "cypher_query": "MATCH (c:Article {headline: \"GOP's Health Care Bill Would Drive Up Unintended Pregnancies, Make Abortions Unaffordable\"}) RETURN c.authors",
+        "latency_ms": 2751.99,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 1990,
+          "completion_tokens": 76,
+          "embedding_tokens": 30,
+          "total_tokens": 2096,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [
+          "{\"c.authors\": \"Laura Bassett and Jeffrey Young\"}"
+        ],
+        "timestamp": "2026-06-08T11:00:54.475754"
+      }
+    },
+    {
+      "question": "Pada tanggal berapa artikel \"Candace Parker Reveals She's Married With A Baby On The Way\" dipublikasikan?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "516f6709",
+        "query": "Pada tanggal berapa artikel \"Candace Parker Reveals She's Married With A Baby On The Way\" dipublikasikan?",
+        "answer": "Artikel \"Candace Parker Reveals She's Married With A Baby On The Way\" dipublikasikan pada tanggal 15 Desember 2021.",
+        "cypher_query": "MATCH (c:Article {headline: \"Candace Parker Reveals She's Married With A Baby On The Way\"}) RETURN c.date",
+        "latency_ms": 3458.52,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 1967,
+          "completion_tokens": 86,
+          "embedding_tokens": 29,
+          "total_tokens": 2082,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [
+          "{\"c.date\": \"2021-12-15\"}"
+        ],
+        "timestamp": "2026-06-08T11:00:59.969343"
+      }
+    },
+    {
+      "question": "Apa deskripsi singkat dari artikel \"Americans Don't Trust Iran To Stick To A Nuclear Deal\"?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "516f6709",
+        "query": "Apa deskripsi singkat dari artikel \"Americans Don't Trust Iran To Stick To A Nuclear Deal\"?",
+        "answer": "Deskripsi singkat artikel \"Americans Don't Trust Iran To Stick To A Nuclear Deal\" adalah: \"A Monmouth University poll conducted in the days leading up to the Iran nuclear agreement announced Tuesday found that\".",
+        "cypher_query": "MATCH (c:Article {headline: \"Americans Don't Trust Iran To Stick To A Nuclear Deal\"}) RETURN c.shortDescription",
+        "latency_ms": 3230.76,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 1973,
+          "completion_tokens": 97,
+          "embedding_tokens": 21,
+          "total_tokens": 2091,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [
+          "{\"c.shortDescription\": \"A Monmouth University poll conducted in the days leading up to the Iran nuclear agreement announced Tuesday found that\"}"
+        ],
+        "timestamp": "2026-06-08T11:01:05.242073"
+      }
+    },
+    {
+      "question": "Artikel mana yang ditulis oleh Dominique Mosbergen dan masuk ke kategori apa?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "516f6709",
+        "query": "Artikel mana yang ditulis oleh Dominique Mosbergen dan masuk ke kategori apa?",
+        "answer": "Artikel yang ditulis oleh Dominique Mosbergen adalah:\n\n1. [Atmospheric Carbon Dioxide at Record Rate](https://www.huffingtonpost.com/entry/atmospheric-carbon-dioxide-record-rate-pruitt_us_58c9009ce4b09e52f55492ea) - Kategori: POLITICS\n2. [Roy Moore LGBT Conspiracy and Sexual Misconduct](https://www.huffingtonpost.com/entry/roy-moore-lgbt-conspiracy-sexual-misconduct_us_5a1fc982e4b0a8581e67fddc) - Kategori: POLITICS",
+        "cypher_query": "MATCH (c:Article) WHERE c.authors = 'Dominique Mosbergen' RETURN c.link, c.category",
+        "latency_ms": 4849.17,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 2051,
+          "completion_tokens": 186,
+          "embedding_tokens": 20,
+          "total_tokens": 2257,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [
+          "{\"c.link\": \"https://www.huffingtonpost.com/entry/atmospheric-carbon-dioxide-record-rate-pruitt_us_58c9009ce4b09e52f55492ea\", \"c.category\": \"POLITICS\"}",
+          "{\"c.link\": \"https://www.huffingtonpost.com/entry/roy-moore-lgbt-conspiracy-sexual-misconduct_us_5a1fc982e4b0a8581e67fddc\", \"c.category\": \"POLITICS\"}"
+        ],
+        "timestamp": "2026-06-08T11:01:12.140129"
+      }
+    },
+    {
+      "question": "Berapa jumlah artikel per kategori dalam dataset ini?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "516f6709",
+        "query": "Berapa jumlah artikel per kategori dalam dataset ini?",
+        "answer": "Jumlah artikel per kategori dalam dataset ini adalah sebagai berikut:\n\n- ENTERTAINMENT: 100\n- POLITICS: 100\n- STYLE & BEAUTY: 100\n- TRAVEL: 100\n- WELLNESS: 100",
+        "cypher_query": "MATCH (c:Article) RETURN c.category, count(c) AS jumlah_artikel_per_kategori ORDER BY c.category",
+        "latency_ms": 5165.12,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 2049,
+          "completion_tokens": 102,
+          "embedding_tokens": 11,
+          "total_tokens": 2162,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [
+          "{\"c.category\": \"ENTERTAINMENT\", \"jumlah_artikel_per_kategori\": 100}",
+          "{\"c.category\": \"POLITICS\", \"jumlah_artikel_per_kategori\": 100}",
+          "{\"c.category\": \"STYLE & BEAUTY\", \"jumlah_artikel_per_kategori\": 100}",
+          "{\"c.category\": \"TRAVEL\", \"jumlah_artikel_per_kategori\": 100}",
+          "{\"c.category\": \"WELLNESS\", \"jumlah_artikel_per_kategori\": 100}"
+        ],
+        "timestamp": "2026-06-08T11:01:19.362093"
+      }
+    },
+    {
+      "question": "Kategori apa yang paling banyak memiliki artikel tanpa nama penulis (authors kosong)?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "516f6709",
+        "query": "Kategori apa yang paling banyak memiliki artikel tanpa nama penulis (authors kosong)?",
+        "answer": "Kategori yang paling banyak memiliki artikel tanpa nama penulis adalah \"STYLE & BEAUTY\" dengan jumlah artikel sebanyak 28.",
+        "cypher_query": "MATCH (a:Article) WHERE a.authors = '' RETURN a.category, count(a) AS jumlah_artikel ORDER BY jumlah_artikel DESC LIMIT 1",
+        "latency_ms": 2474.9,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 1965,
+          "completion_tokens": 89,
+          "embedding_tokens": 19,
+          "total_tokens": 2073,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [
+          "{\"a.category\": \"STYLE & BEAUTY\", \"jumlah_artikel\": 28}"
+        ],
+        "timestamp": "2026-06-08T11:01:23.886290"
+      }
+    },
+    {
+      "question": "Artikel-artikel apa saja yang diterbitkan pada tahun 2017, dan dari kategori apa saja?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "516f6709",
+        "query": "Artikel-artikel apa saja yang diterbitkan pada tahun 2017, dan dari kategori apa saja?",
+        "answer": "Artikel-artikel yang diterbitkan pada tahun 2017 beserta kategorinya adalah sebagai berikut:\n\n1. [GOP Health Bill Planned Parenthood](https://www.huffingtonpost.com/entry/gop-health-bill-planned-parenthood_us_58bf2664e4b054a0ea65c345) - Kategori: POLITICS\n2. [Airline Electronics Ban Safety Security Concerns](https://www.huffingtonpost.com/entry/airline-electronics-ban-safety-security-concerns_us_58d15db7e4b0be71dcf879ea) - Kategori: POLITICS\n3. [Atmospheric Carbon Dioxide Record Rate Pruitt](https://www.huffingtonpost.com/entry/atmospheric-carbon-dioxide-record-rate-pruitt_us_58c9009ce4b09e52f55492ea) - Kategori: POLITICS\n4. [A Band Called The Reagan Years Will Play Trump Inauguration](https://www.huffingtonpost.com/entry/a-band-called-the-reagan-years-will-play-trump-inauguration-to-celebrate-democratic-process_us_587dea57e4b0897228652dc6) - Kategori: ENTERTAINMENT\n5. [Zuckerberg Facebook Election Russian Fake News](https://www.huffingtonpost.com/entry/zuckerberg-facebook-election-russian-fake-news_us_5a05c339e4b0e37d2f372840) - Kategori: POLITICS\n6. [Weak Gun Control Laws Facilitate Mass Shootings](https://www.huffingtonpost.com/entry/weak-gun-control-laws-facilitate-mass-shootings_us_59d2645be4b0f58902e5ce31) - Kategori: POLITICS\n7. [Ghost in the Shell: I Am Major](https://www.huffingtonpost.com/entry/ghost-in-the-shell-i-am-major_us_58c6bc2be4b0ed71826e2c73) - Kategori: ENTERTAINMENT\n8. [Darren Woods Climate Change](https://www.huffingtonpost.com/entry/darren-woods-climate-change_us_58b48c86e4b0a8a9b7854068) - Kategori: POLITICS\n9. [Americans Russia Investigation Poll](https://www.huffingtonpost.com/entry/americans-russia-investigation-poll_us_5a2412bee4b0a02abe91cd14) - Kategori: POLITICS\n10. [Rose McGowan Warrant Drugs](https://www.huffingtonpost.com/entry/rose-mcgowan-warrant-drugs_us_59f8425ee4b09b5c2568c790) - Kategori: ENTERTAINMENT\n11. [NBC Connecticut Megyn Kelly Alex Jones](https://www.huffingtonpost.com/entry/nbc-connecticut-megyn-kelly-alex-jones_us_5946e952e4b0f15cd5bc40dc) - Kategori: POLITICS\n12. [Jerry Moran Kansas Heal Care Bill](https://www.huffingtonpost.com/entry/jerry-moran-kansas-heal-care-bill_us_595e7bede4b02e9bdb0b36b9) - Kategori: POLITICS\n13. [Too Dumb to Collude: Trump Jr's Conduct Criminal](https://www.huffingtonpost.com/entry/too-dumb-to-collude-trump-jrs-conduct-criminal_us_59675f8ae4b051f16255e61b) - Kategori: POLITICS\n14. [HBO",
+        "cypher_query": "MATCH (a:Article) WHERE a.date STARTS WITH '2017' RETURN a.link, a.category",
+        "latency_ms": 16221.58,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 5404,
+          "completion_tokens": 853,
+          "embedding_tokens": 24,
+          "total_tokens": 6281,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/gop-health-bill-planned-parenthood_us_58bf2664e4b054a0ea65c345\", \"a.category\": \"POLITICS\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/airline-electronics-ban-safety-security-concerns_us_58d15db7e4b0be71dcf879ea\", \"a.category\": \"POLITICS\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/atmospheric-carbon-dioxide-record-rate-pruitt_us_58c9009ce4b09e52f55492ea\", \"a.category\": \"POLITICS\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/a-band-called-the-reagan-years-will-play-trump-inauguration-to-celebrate-democratic-process_us_587dea57e4b0897228652dc6\", \"a.category\": \"ENTERTAINMENT\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/zuckerberg-facebook-election-russian-fake-news_us_5a05c339e4b0e37d2f372840\", \"a.category\": \"POLITICS\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/weak-gun-control-laws-facilitate-mass-shootings_us_59d2645be4b0f58902e5ce31\", \"a.category\": \"POLITICS\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/ghost-in-the-shell-i-am-major_us_58c6bc2be4b0ed71826e2c73\", \"a.category\": \"ENTERTAINMENT\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/darren-woods-climate-change_us_58b48c86e4b0a8a9b7854068\", \"a.category\": \"POLITICS\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/americans-russia-investigation-poll_us_5a2412bee4b0a02abe91cd14\", \"a.category\": \"POLITICS\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/rose-mcgowan-warrant-drugs_us_59f8425ee4b09b5c2568c790\", \"a.category\": \"ENTERTAINMENT\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/nbc-connecticut-megyn-kelly-alex-jones_us_5946e952e4b0f15cd5bc40dc\", \"a.category\": \"POLITICS\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/jerry-moran-kansas-heal-care-bill_us_595e7bede4b02e9bdb0b36b9\", \"a.category\": \"POLITICS\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/too-dumb-to-collude-trump-jrs-conduct-criminal_us_59675f8ae4b051f16255e61b\", \"a.category\": \"POLITICS\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/hbos-girls-kendall-jenner-and-me-despicable-us_us_58e846d6e4b0acd784ca5860\", \"a.category\": \"ENTERTAINMENT\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/charles-bradley-dies_us_59c6accfe4b06ddf45f849ef\", \"a.category\": \"ENTERTAINMENT\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/trump-memo-transgender-military-ban_us_59a0a336e4b0821444c340d0\", \"a.category\": \"POLITICS\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/celebs-express-anger-donald-trump-announces-ban-against-trans-troops_us_59789a80e4b0a8a40e8430fa\", \"a.category\": \"ENTERTAINMENT\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/justice-league-has-problems-including-the-wrong-ben-affleck-line_us_5a0d3390e4b0c0b2f2f7c38f\", \"a.category\": \"ENTERTAINMENT\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/allison-williams-girls-finale_us_58f765f3e4b029063d35851d\", \"a.category\": \"ENTERTAINMENT\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/patagonia-utah-boycott_us_5899ebbee4b09bd304bd9ef0\", \"a.category\": \"POLITICS\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/alec-baldwin-says-hes-not-going-to-do-trump-impression-much-longer_us_58be836ae4b0d8c45f4635a9\", \"a.category\": \"ENTERTAINMENT\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/millennials-trump-counties-positive_us_58da5f21e4b018c4606b69da\", \"a.category\": \"POLITICS\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/virginia-is-for-haters-this-election-day-virginians_us_5a009b64e4b076eaaae271ab\", \"a.category\": \"POLITICS\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/another-doctor-wont-be-making-the-rounds-on-greys-anatomy_us_59899928e4b0449ed5054d18\", \"a.category\": \"ENTERTAINMENT\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/trump-inauguration-protesters-not-guilty_us_5a37e6c2e4b040881becafe2\", \"a.category\": \"POLITICS\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/epa-budget-cuts-east-chicago_us_58b9af7ae4b0b998941755bb\", \"a.category\": \"POLITICS\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/trump-business-foreign-profits_us_58fa5475e4b00fa7de141ffa\", \"a.category\": \"POLITICS\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/roy-moore-lgbt-conspiracy-sexual-misconduct_us_5a1fc982e4b0a8581e67fddc\", \"a.category\": \"POLITICS\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/jonahhill-bro-jordan-feldstein-dies_us_5a3f3228e4b06d1621b4d77e\", \"a.category\": \"ENTERTAINMENT\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/rotten-tomatoes-is-causing-hollywoods-latest-existential-crisis_us_59834084e4b06d488874a560\", \"a.category\": \"ENTERTAINMENT\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/the-republican-obsession-with-dismantling-social-security_us_587a4bb9e4b077a19d180e11\", \"a.category\": \"POLITICS\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/dame-judi-dench-offers-wholehearted-support-to-weinstein-victims_us_59dba5abe4b0b34afa5b32cf\", \"a.category\": \"ENTERTAINMENT\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/hartnett-white-confirm_us_5a39781fe4b06d1621b01f4b\", \"a.category\": \"POLITICS\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/mike-flynn-downfall-timeline_us_58a36144e4b094a129efaa38\", \"a.category\": \"POLITICS\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/the-working-class-revolt-is-still-boiling_us_59a0a383e4b0cb7715bfd57d\", \"a.category\": \"POLITICS\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/ice-meeting-democrats-excluded_us_58a5f6c7e4b07602ad52b531\", \"a.category\": \"POLITICS\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/taylor-swift-celebrity-mansion_us_58765c85e4b03c8a02d46f96\", \"a.category\": \"ENTERTAINMENT\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/arizona-cant-ban-mexican-american-studies-anymore-judge-says_us_5a442f28e4b025f99e199496\", \"a.category\": \"POLITICS\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/its-time-to-leave-afghanistan-now_us_59a08f89e4b0a62d0987aef7\", \"a.category\": \"POLITICS\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/donald-trump-and-rodrigo-duterte-a-not-so-surprising_us_590d0c49e4b046ea176aeb56\", \"a.category\": \"POLITICS\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/smurfs-boss-baby-box-office_us_58ea816ae4b05413bfe3bec0\", \"a.category\": \"ENTERTAINMENT\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/trump-national-monuments-utah-announcement_us_5a205e3ee4b0a02abe8fa2a7\", \"a.category\": \"POLITICS\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/how-to-survive-a-road-trip-with-your-kids_us_599eddfee4b0d0ef9f1c11f1\", \"a.category\": \"TRAVEL\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/watch-meryl-streep-and-tom-hanks-expose-the-white-house-in-the-post_us_5a031d1fe4b0920530597c6b\", \"a.category\": \"ENTERTAINMENT\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/donald-trump-transition-polls-approval_us_587ebe2de4b01cdc64c86ede\", \"a.category\": \"POLITICS\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/friday-talking-points-pardon-me_us_59729b8ce4b06b511b02c372\", \"a.category\": \"POLITICS\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/mike-pence-trump-wiretapping_us_58bedbd5e4b033be1468ba9a\", \"a.category\": \"POLITICS\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/kylie-jenner-appearance-awkward_us_58fcd92de4b00fa7de151dc5\", \"a.category\": \"ENTERTAINMENT\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/trump-water-down-immigration-executive-order_us_58ac3d84e4b07028b703cbd4\", \"a.category\": \"POLITICS\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/president-trumps-racist-recipe_us_589b1018e4b0985224db5c34\", \"a.category\": \"POLITICS\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/clay-higgins-auschwitz_us_595c9960e4b0da2c7325cb9d\", \"a.category\": \"POLITICS\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/is-the-president-the-enabler-in-chief_us_59959e86e4b00dd984e37cb9\", \"a.category\": \"POLITICS\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/stevie-ryan-dead_us_595a7e3ce4b0da2c7324ec23\", \"a.category\": \"ENTERTAINMENT\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/jewish-centers-bomb-threats_us_587fa0c6e4b0c147f0bc48c4\", \"a.category\": \"POLITICS\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/ron-swanson-net-neutrality_us_5a2b097ae4b073789f69d799\", \"a.category\": \"ENTERTAINMENT\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/trump-lawyers-second-special-counsel_us_5a2fc0f3e4b01598ac47e0d3\", \"a.category\": \"POLITICS\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/breaking-house-republicans_us_58d58fdae4b02a2eaab439bf\", \"a.category\": \"POLITICS\"}",
+          "{\"a.link\": \"https://www.huffingtonpost.com/entry/constance-wu-throwback_us_5a219abfe4b03c44072d614e\", \"a.category\": \"ENTERTAINMENT\"}"
+        ],
+        "timestamp": "2026-06-08T11:01:42.135704"
+      }
+    },
+    {
+      "question": "Berikan artikel yang membahas terkait donald trump",
+      "status": "ok",
+      "response": {
+        "dataset_id": "516f6709",
+        "query": "Berikan artikel yang membahas terkait donald trump",
+        "answer": "Tidak ada data ditemukan untuk pertanyaan ini.",
+        "cypher_query": "CALL db.index.vector.queryNodes($vec_index_name, 5, $query_embedding[0..1536]) YIELD node AS c, score RETURN c.link, score ORDER BY score DESC",
+        "latency_ms": 3042.91,
+        "search_mode": "vector",
+        "tokens": {
+          "prompt_tokens": 4047,
+          "completion_tokens": 137,
+          "embedding_tokens": 12,
+          "total_tokens": 4196,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [],
+        "timestamp": "2026-06-08T11:01:47.213060"
+      }
+    },
+    {
+      "question": "Apakah ada artikel yang membahas kemenangan Oscar Kobe Bryant yang terasa kontroversial?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "516f6709",
+        "query": "Apakah ada artikel yang membahas kemenangan Oscar Kobe Bryant yang terasa kontroversial?",
+        "answer": "Tidak ada data ditemukan untuk pertanyaan ini.",
+        "cypher_query": "CALL db.index.vector.queryNodes($vec_index_name, 5, $query_embedding[0..1536]) YIELD node AS c, score RETURN c.link, score ORDER BY score DESC",
+        "latency_ms": 2989.95,
+        "search_mode": "vector",
+        "tokens": {
+          "prompt_tokens": 4063,
+          "completion_tokens": 139,
+          "embedding_tokens": 20,
+          "total_tokens": 4222,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [],
+        "timestamp": "2026-06-08T11:01:52.247649"
+      }
+    },
+    {
+      "question": "Kalau aku pengen baca artikel kesehatan, tapi nyarinya yang terbitnya sebelum tahun 2013, di data itu ada nggak opsinya?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "516f6709",
+        "query": "Kalau aku pengen baca artikel kesehatan, tapi nyarinya yang terbitnya sebelum tahun 2013, di data itu ada nggak opsinya?",
+        "answer": "Tidak ada data ditemukan untuk pertanyaan ini.",
+        "cypher_query": "MATCH (c:Article) WHERE c.category = 'Health' AND c.date < '2013' RETURN c.link, c.headline, c.date ORDER BY c.date DESC",
+        "latency_ms": 1381.45,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 1788,
+          "completion_tokens": 69,
+          "embedding_tokens": 38,
+          "total_tokens": 1895,
+          "model": "gpt-4o-mini"
+        },
+        "contexts": [],
+        "timestamp": "2026-06-08T11:01:55.682673"
+      }
+    }
+  ]
+}

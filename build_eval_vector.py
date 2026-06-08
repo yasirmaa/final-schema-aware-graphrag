@@ -59,7 +59,7 @@ def extract_eval_records(test_result_path: str, output_path: str | None = None) 
     )
     dataset = Path(source_filename).stem  # countries.json -> countries
 
-    query_results = data.get("query_results", [])
+    query_results = data.get("results", [])
     extracted: list[dict] = []
 
     for idx, item in enumerate(query_results, start=1):
@@ -90,9 +90,9 @@ def extract_eval_records(test_result_path: str, output_path: str | None = None) 
 if __name__ == "__main__":
 
     files = [
-        "results/20260607_013245_2015b818.json",
-        "results/20260607_014411_7cc9d1c2.json",
-        "results/20260607_035612_d17c1984.json",
+        "results/20260608_104341_af99a18b.json",
+        "results/20260608_105314_0f97e78e.json",
+        "results/20260608_110155_516f6709.json",
     ]
 
     all_rows = []
@@ -102,7 +102,7 @@ if __name__ == "__main__":
         all_rows.extend(rows)
 
     with open(
-        "result_vector_rag.json",
+        "result_hybrid_rag.json",
         "w",
         encoding="utf-8"
     ) as f:

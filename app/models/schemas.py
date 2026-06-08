@@ -38,14 +38,6 @@ class TokenUsage(BaseModel):
 # UPLOAD + PROCESS (digabung jadi satu endpoint /upload)
 # ═══════════════════════════════════════════════════════════════
 
-class UploadInfo(BaseModel):
-    """Info file yang berhasil diupload."""
-    dataset_id: str
-    filename:   str
-    file_size:  int
-    records:    int   # jumlah item dalam array JSON
-
-
 class NormalizeStatus(BaseModel):
     status:        str
     list_count:    int            = 0
@@ -119,7 +111,10 @@ class UploadProcessResponse(BaseModel):
     Mencakup info file + hasil full pipeline ingest.
     """
     # Upload info
-    upload:      UploadInfo
+    dataset_id: str
+    filename:   str
+    file_size:  int
+    records:    int   # jumlah item dalam array JSON
 
     # Pipeline steps
     normalize:   NormalizeStatus
