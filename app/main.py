@@ -3,7 +3,7 @@ app/main.py
 Graph RAG — FastAPI entry point.
 
 Jalankan:
-    uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+    uvicorn app.main:app --reload --host 0.0.0.0 --port 8003
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ async def lifespan(app: FastAPI):
     print(f"  LLM Model       : {settings.LLM_MODEL}")
     print(f"  Embed Model     : {settings.EMBEDDING_MODEL}")
     print(f"  Dimensions      : {settings.EMBEDDING_DIMENSIONS}")
-    print("  Docs URL        : http://localhost:8000/docs")
+    print("  Docs URL        : http://localhost:8003/docs")
     print("="*60 + "\n")
     
     yield

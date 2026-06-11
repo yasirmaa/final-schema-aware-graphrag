@@ -27,6 +27,7 @@ import re
 from openai import OpenAI
 from openai.types.chat import ChatCompletionMessageParam
 from neo4j import GraphDatabase
+from neo4j.graph import Node, Relationship, Path  # ← untuk serialisasi
 from app.core.config import settings
 
 # ─────────────────────────────────────────────────────────────
@@ -176,9 +177,9 @@ YIELD node AS c, score
 RETURN c.<identifier_property>, score
 ORDER BY score DESC
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 CAPABILITY B — Graph Expansion (tambahkan setelah A)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 CALL db.index.vector.queryNodes($vec_index_name, 5, $query_embedding)
 YIELD node AS c, score
 OPTIONAL MATCH (c)-[:REL_TYPE]->(related:RelatedLabel)
@@ -310,11 +311,57 @@ class NL2CypherEngine:
         # Token tracking — direset di setiap query()
         self.total_prompt_tokens:     int = 0
         self.total_completion_tokens: int = 0
-        self.total_embedding_tokens:  int = 0  # ISU 5: track terpisah
+        self.total_embedding_tokens:  int = 0
         self.token_history: list[dict] = []
 
     def close(self):
         self.driver.close()
+
+    # ── Serialisasi Neo4j types ───────────────────────────────
+
+    def _serialize_value(self, value) -> object:
+        """
+        Rekursif flatten semua Neo4j graph types ke Python primitives
+        agar aman untuk json.dumps().
+
+        - Node       → dict berisi semua properties-nya
+        - Relationship → dict berisi type + semua properties-nya
+        - Path       → list of dicts (nodes sepanjang path)
+        - list       → tiap elemen diproses rekursif
+        - dict       → tiap value diproses rekursif
+        - primitive  → dikembalikan apa adanya
+        """
+        if isinstance(value, Node):
+            # dict(node) mengembalikan semua property node sebagai dict Python
+            return {k: self._serialize_value(v) for k, v in dict(value).items()}
+        if isinstance(value, Relationship):
+            return {
+                "_type": value.type,
+                **{k: self._serialize_value(v) for k, v in dict(value).items()},
+            }
+        if isinstance(value, Path):
+            return [self._serialize_value(n) for n in value.nodes]
+        if isinstance(value, list):
+            return [self._serialize_value(v) for v in value]
+        if isinstance(value, dict):
+            return {k: self._serialize_value(v) for k, v in value.items()}
+        return value
+
+    def _serialize_row(self, row: dict) -> dict:
+        """Flatten semua value dalam satu record Neo4j."""
+        return {k: self._serialize_value(v) for k, v in row.items()}
+
+    def _safe_json(self, row: dict) -> str:
+        """
+        Serialize satu row ke JSON string.
+        Jika masih ada type yang tidak bisa di-dump (edge case),
+        fallback ke str() per value.
+        """
+        try:
+            return json.dumps(row, ensure_ascii=False)
+        except TypeError:
+            safe = {k: str(v) for k, v in row.items()}
+            return json.dumps(safe, ensure_ascii=False)
 
     # ── ISU 5: embed dengan token tracking ───────────────────
 
@@ -347,7 +394,7 @@ class NL2CypherEngine:
             .replace("{graph_schema}", self.schema_str)
             .replace("{search_capabilities_section}", capabilities)
         )
-        
+
     def _sanitize_cypher(self, cypher: str) -> str:
         """
         Sanitize Cypher string untuk menghindari unescaped apostrophe
@@ -355,11 +402,9 @@ class NL2CypherEngine:
         Ubah: {prop: 'value with it's apostrophe'}
         Menjadi: {prop: "value with it's apostrophe"}
         """
-        import re
         def replace_single_quoted(match: re.Match) -> str:
             content = match.group(1)
             if "'" in content:
-                # Ada apostrof di dalam → ganti ke double quote
                 return f'"{content}"'
             return f"'{content}'"
         return re.sub(r"'([^']*)'", replace_single_quoted, cypher)
@@ -368,7 +413,6 @@ class NL2CypherEngine:
 
     def generate_cyphers(self, question: str) -> list[dict]:
         """LLM generate satu atau lebih Cypher (strategi dipilih LLM)."""
-        # ISU 6: ChatCompletionMessageParam
         messages: list[ChatCompletionMessageParam] = [
             {"role": "system", "content": self._build_system_prompt()},
             {"role": "user",   "content": question},
@@ -395,18 +439,16 @@ class NL2CypherEngine:
 
         raw = (response.choices[0].message.content or "").strip()
         raw = raw.replace("```json", "").replace("```", "").strip()
-        
-        import re
+
         json_match = re.search(r'\[.*\]', raw, re.DOTALL)
-        
         if json_match:
             raw = json_match.group(0)
+
         try:
             parsed = json.loads(raw)
             return [parsed] if isinstance(parsed, dict) else parsed
         except json.JSONDecodeError:
             print("  ⚠️  LLM tidak return JSON valid, fallback...")
-            # Coba repair: \' bukan valid JSON escape, ganti dulu lalu parse ulang
             try:
                 repaired = raw.replace("\\'", "'")
                 parsed = json.loads(repaired)
@@ -420,7 +462,7 @@ class NL2CypherEngine:
 
     # ── Fix / Retry ───────────────────────────────────────────
 
-    def fix_cypher(self, question: str, item: dict, error: str) -> dict: # type: ignore
+    def fix_cypher(self, question: str, item: dict, error: str) -> dict:  # type: ignore
         """Kirim Cypher error ke LLM untuk diperbaiki."""
         prompt = CYPHER_FIX_PROMPT.format(
             question=question,
@@ -457,13 +499,11 @@ class NL2CypherEngine:
         raw = raw.replace("```json", "").replace("```", "").strip()
         try:
             parsed = json.loads(raw)
-            # Handle jika LLM return array instead of single object
             if isinstance(parsed, list) and len(parsed) > 0:
                 parsed = parsed[0]
             if isinstance(parsed, dict) and "cypher" in parsed:
                 return parsed
         except json.JSONDecodeError:
-            # Coba repair \' lalu parse ulang
             try:
                 repaired = raw.replace("\\'", "'")
                 parsed = json.loads(repaired)
@@ -480,12 +520,13 @@ class NL2CypherEngine:
     def execute_cypher(self, cypher: str, params: dict | None = None) -> list[dict]:
         """
         Eksekusi satu Cypher.
-        params berisi semua parameter runtime:
-          query_embedding, vec_index_name, ft_index_name, query_text
+        Semua Neo4j graph types (Node, Relationship, Path) di-flatten
+        ke Python primitives via _serialize_row() sebelum dikembalikan,
+        sehingga aman untuk json.dumps() di tahap berikutnya.
         """
         with self.driver.session() as session:
             result = session.run(cypher, **(params or {}))  # type: ignore
-            return [dict(r) for r in result]
+            return [self._serialize_row(dict(r)) for r in result]
 
     def execute_all(
         self,
@@ -535,7 +576,7 @@ class NL2CypherEngine:
                         if verbose:
                             print(f"  ⚠️  [{label}] Error (attempt {attempt+1}), fix...")
                         fixed  = self.fix_cypher(question, {"label": label, "cypher": cypher}, error)
-                        cypher = self._sanitize_cypher(fixed.get("cypher", cypher))  # ← sanitize
+                        cypher = self._sanitize_cypher(fixed.get("cypher", cypher))
                         if verbose:
                             print(f"  🔧 Fixed: {cypher[:100]}...")
                     else:
@@ -675,7 +716,7 @@ class NL2CypherEngine:
         print(f"\n💬 Jawaban:\n{answer}")
         return self._build_result(answer, executed)
 
-    # ── ISU 15: retrieve_contexts_only ────────────────────────
+    # ── retrieve_contexts_only ────────────────────────────────
 
     def retrieve_contexts_only(self, question: str, verbose: bool = True) -> dict:
         """
@@ -736,8 +777,9 @@ class NL2CypherEngine:
                 "status": "failed",
             }
 
+        # Rows sudah di-serialize di execute_cypher(), tinggal json.dumps
         contexts = [
-            json.dumps(row, ensure_ascii=False)
+            self._safe_json(row)
             for item in executed if item["error"] is None
             for row in item["results"]
         ]
@@ -766,14 +808,20 @@ class NL2CypherEngine:
         return "structural"
 
     def _build_result(self, answer: str, executed: list[dict]) -> dict:
-        """Build return dict standar dengan semua token tracking."""
+        """
+        Build return dict standar dengan semua token tracking.
+        Rows sudah di-serialize di execute_cypher(), _safe_json()
+        sebagai safety net terakhir sebelum dikembalikan.
+        """
         cypher_str  = " | ".join(item["cypher"] for item in executed)
         search_mode = self._detect_search_mode(executed)
-        contexts    = [
-            json.dumps(row, ensure_ascii=False)
+
+        contexts = [
+            self._safe_json(row)
             for item in executed if item["error"] is None
             for row in item["results"]
         ]
+
         total = (
             self.total_prompt_tokens
             + self.total_completion_tokens

@@ -30,6 +30,7 @@ import requests
 BASE_URL = "http://localhost:8000/api/v1"
 
 QUESTIONS = [
+    "FoodLab Drink ada di kavling nomer berapa",
     # countries.json
     # "Apa ibu kota resmi dari negara Italia?",
     # "Mata uang apa yang digunakan oleh Bhutan, dan apa simbolnya?",
@@ -55,16 +56,16 @@ QUESTIONS = [
     # "Menu apa yang paling cocok untuk saya pesan di Cibus Spesial Geprek jika saya menyukai makanan pedas namun ingin pilihan yang paling terjangkau?",
     
     # news.json
-    "Siapa penulis artikel dengan judul \"GOP's Health Care Bill Would Drive Up Unintended Pregnancies, Make Abortions Unaffordable\"?",
-    "Pada tanggal berapa artikel \"Candace Parker Reveals She's Married With A Baby On The Way\" dipublikasikan?",
-    "Apa deskripsi singkat dari artikel \"Americans Don't Trust Iran To Stick To A Nuclear Deal\"?",
-    "Artikel mana yang ditulis oleh Dominique Mosbergen dan masuk ke kategori apa?",
-    "Berapa jumlah artikel per kategori dalam dataset ini?",
-    "Kategori apa yang paling banyak memiliki artikel tanpa nama penulis (authors kosong)?",
-    "Artikel-artikel apa saja yang diterbitkan pada tahun 2017, dan dari kategori apa saja?",
-    "Berikan artikel yang membahas terkait donald trump",
-    "Apakah ada artikel yang membahas kemenangan Oscar Kobe Bryant yang terasa kontroversial?",
-    "Kalau aku pengen baca artikel kesehatan, tapi nyarinya yang terbitnya sebelum tahun 2013, di data itu ada nggak opsinya?",
+    # "Siapa penulis artikel dengan judul \"GOP's Health Care Bill Would Drive Up Unintended Pregnancies, Make Abortions Unaffordable\"?",
+    # "Pada tanggal berapa artikel \"Candace Parker Reveals She's Married With A Baby On The Way\" dipublikasikan?",
+    # "Apa deskripsi singkat dari artikel \"Americans Don't Trust Iran To Stick To A Nuclear Deal\"?",
+    # "Artikel mana yang ditulis oleh Dominique Mosbergen dan masuk ke kategori apa?",
+    # "Berapa jumlah artikel per kategori dalam dataset ini?",
+    # "Kategori apa yang paling banyak memiliki artikel tanpa nama penulis (authors kosong)?",
+    # "Artikel-artikel apa saja yang diterbitkan pada tahun 2017, dan dari kategori apa saja?",
+    # "Berikan artikel yang membahas terkait donald trump",
+    # "Apakah ada artikel yang membahas kemenangan Oscar Kobe Bryant yang terasa kontroversial?",
+    # "Kalau aku pengen baca artikel kesehatan, tapi nyarinya yang terbitnya sebelum tahun 2013, di data itu ada nggak opsinya?",
 ]
 
 # ═══════════════════════════════════════════════════════════════

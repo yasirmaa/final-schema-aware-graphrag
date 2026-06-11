@@ -1,0 +1,9 @@
+{
+  "country": "Indonesia",
+  "currency": {
+    "IDR": {
+      "name": "Rupiah",
+      "symbol": "Rp"
+    }
+  }
+}

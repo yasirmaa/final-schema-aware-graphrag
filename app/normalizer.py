@@ -269,17 +269,21 @@ def process(raw_data, save_dir=None) -> tuple[dict, dict]:
     """
     normalized_root = normalize_root(raw_data)
     
-    # Optional: Save normalized output untuk inspection
+    schemas         = extract_schema(normalized_root)
+    
+    # Optional: Save normalized output untuk inspection dan schema validation    
     if save_dir:
         from pathlib import Path
         save_dir = Path(save_dir)
         save_dir.mkdir(parents=True, exist_ok=True)
         output_file = save_dir / "normalized.json"
+        schemas_file = save_dir / "schemas.json"
         with open(output_file, "w", encoding="utf-8") as f:
             json.dump(normalized_root, f, indent=2, ensure_ascii=False)
+        with open(schemas_file, "w", encoding="utf-8") as f:
+            json.dump(schemas, f, indent=2, ensure_ascii=False)
         print(f"  💾 Normalized output saved → {output_file}")
-    
-    schemas         = extract_schema(normalized_root)
+        print(f"  💾 Schemas saved → {schemas_file}")
     return normalized_root, schemas
 
 

@@ -11,7 +11,7 @@ def extract_query_metrics(test_result_path: str) -> list[dict]:
 
     results = []
 
-    for idx, item in enumerate(data["query_results"], start=1):
+    for idx, item in enumerate(data["results"], start=1):
         resp = item.get("response", {})
 
         results.append({
@@ -20,9 +20,9 @@ def extract_query_metrics(test_result_path: str) -> list[dict]:
             "query": resp.get("query", ""),
             "answer": resp.get("answer", ""),
             "latency_ms": resp.get("latency_ms", 0),
-            "total_tokens": resp.get("total_tokens", 0),
-            "embedding_tokens": resp.get("embedding_tokens", 0),
-            "llm_tokens": resp.get("llm_tokens", 0),
+            "total_tokens": resp.get("tokens", {}).get("total_tokens", 0),
+            "embedding_tokens": resp.get("tokens", {}).get("embedding_tokens", 0),
+            "completion_tokens": resp.get("tokens", {}).get("completion_tokens", 0),
         })
 
     return results
@@ -30,9 +30,9 @@ def extract_query_metrics(test_result_path: str) -> list[dict]:
 if __name__ == "__main__":
 
     files = [
-        "results/20260607_013245_2015b818.json",
-        "results/20260607_014411_7cc9d1c2.json",
-        "results/20260607_035612_d17c1984.json",
+        "results/20260608_104341_af99a18b.json",
+        "results/20260608_105314_0f97e78e.json",
+        "results/20260608_110155_516f6709.json",
     ]
 
     all_rows = []
@@ -41,7 +41,7 @@ if __name__ == "__main__":
         all_rows.extend(extract_query_metrics(fp))
 
     with open(
-        "metrics_vector_latency_tokens.json",
+        "metrics_hybrid_latency_tokens.json",
         "w",
         encoding="utf-8"
     ) as f:

@@ -185,7 +185,7 @@ async def upload_and_process(
     save_meta(dataset_id, meta)
 
     print(f"{'─'*55}")
-    print(f"✅ Done     | overall={overall} | elapsed={elapsed}s | dataset={dataset_id}")
+    print(f"✅ Done     | status={overall} | elapsed={elapsed}s | dataset={dataset_id}")
     print(f"{'─'*55}\n")
 
     latency_ms = round(elapsed * 1000, 2)
@@ -199,7 +199,7 @@ async def upload_and_process(
         mapping        = mapping_status,
         graph          = graph_status,
         embed          = embed_status,
-        overall_status = overall,
+        status = overall,
         elapsed_sec    = elapsed,
         latency_ms     = latency_ms,
         message        = msg,
@@ -280,6 +280,7 @@ async def query_dataset(req: QueryRequest):
                 total_tokens      = tokens.get("total_tokens",      0),
                 model             = "gpt-4o-mini",
             ),
+            total_tokens = tokens.get("total_tokens", 0),
             contexts = contexts,
         )
 

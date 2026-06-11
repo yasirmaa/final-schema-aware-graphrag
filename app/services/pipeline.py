@@ -290,11 +290,11 @@ def resolve_overall_status(
     embed_status:     EmbedStatus,
 ) -> tuple[str, str]:
     """
-    Tentukan overall_status dan message dari hasil semua step.
+    Tentukan status dan message dari hasil semua step.
 
     Returns:
-        (overall_status, message)
-        overall_status: "success" | "partial" | "failed"
+        (status, message)
+        status: "success" | "partial" | "failed"
     """
     norm_ok    = normalize_status.status == "success"
     mapping_ok = mapping_status.status   == "success"

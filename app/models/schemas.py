@@ -123,7 +123,7 @@ class UploadProcessResponse(BaseModel):
     embed:       EmbedStatus
 
     # Summary
-    overall_status: str    # "success" | "partial" | "failed"
+    status: str    # "success" | "partial" | "failed"
     elapsed_sec:    float
     message:        str      = ""
     latency_ms:     Optional[float] = None
@@ -169,6 +169,7 @@ class QueryResponse(BaseModel):
         description="Strategi retrieval: structural|vector|fulltext|hybrid",
     )
     tokens:   Optional[TokenUsage] = None
+    total_tokens: int            = 0
     contexts: List[str]            = []
     timestamp: datetime            = Field(default_factory=datetime.now)
 
