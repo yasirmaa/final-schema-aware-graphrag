@@ -74,20 +74,29 @@ class GraphBuilder:
 
     # ── Entry point ───────────────────────────────────────────
 
-    def build(self, normalized_root: dict, mapping: dict, clear_first: bool = False):
-        if clear_first:
-            self.clear_graph()
+    def build(self, normalized_data, mapping: dict, clear_first: bool = False):
+            if clear_first:
+                self.clear_graph()
 
-        if "entities" in mapping:
-            self._build_multi(normalized_root, mapping)
-        else:
-            data_keys = [k for k in normalized_root if k != "_meta"]
-            if not data_keys:
-                print("⚠️  Tidak ada data untuk diproses.")
-                return
-            self._build_single(normalized_root[data_keys[0]], mapping)
+            if "entities" in mapping:
+                # Mode Multi-Entity berjalan seperti biasa
+                self._build_multi(normalized_data, mapping)
+            else:
+                # Mode Single-Entity
+                # Jika normalized_data berupa dict tunggal (seperti objek Response API), 
+                # kita bungkus ke dalam list agar fungsi internal _write_record bisa mengiterasinya.
+                if isinstance(normalized_data, dict):
+                    records = [normalized_data]
+                else:
+                    records = normalized_data
 
-        self._print_summary()
+                if not records:
+                    print("⚠️  Tidak ada data untuk diproses.")
+                    return
+
+                self._build_single(records, mapping)
+
+            self._print_summary()
 
     # ── SINGLE entity ─────────────────────────────────────────
 

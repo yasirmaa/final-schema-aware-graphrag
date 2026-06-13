@@ -1,0 +1,145 @@
+{
+  "dataset_id": "41dc92c1",
+  "mode": "Hybrid RAG",
+  "upload_and_process": {
+    "dataset_id": "41dc92c1",
+    "filename": "countries.json",
+    "file_size": 135074,
+    "records": 250,
+    "normalize": {
+      "status": "success",
+      "list_count": 1,
+      "total_records": 250,
+      "lists": {
+        "root_list": 250
+      },
+      "warnings": [],
+      "message": "1 entitas, total 250 records."
+    },
+    "mapping": {
+      "status": "success",
+      "source": "llm",
+      "mode": "single-entity",
+      "main_node": "Country",
+      "related_nodes": 3,
+      "entities": [],
+      "cross_relations": 0,
+      "warnings": [
+        "⚠️  identifier_property 'commonName' tidak ditemukan di main_node.properties"
+      ],
+      "message": "Mapping [single-entity] dari sumber: llm.",
+      "mapping_tokens": 3670
+    },
+    "graph": {
+      "status": "success",
+      "rebuilt": true,
+      "total_nodes": 1492,
+      "total_relationships": 1348,
+      "message": "Graph: 1492 nodes, 1348 relationships."
+    },
+    "embed": {
+      "status": "success",
+      "node_label": "Country",
+      "vec_index_name": "vec_country",
+      "ft_index_name": "ft_country",
+      "total_embedded": 250,
+      "embedding_tokens": 10142,
+      "message": "250 node (:Country) di-embed. Vector: 'vec_country', Fulltext: 'ft_country'."
+    },
+    "status": "success",
+    "elapsed_sec": 38.14,
+    "message": "Pipeline selesai. Dataset siap di-query via POST /query.",
+    "latency_ms": 38140.0,
+    "timestamp": "2026-06-13T15:37:26.338729"
+  },
+  "query_stats": {
+    "total": 3,
+    "succeeded": 3,
+    "failed": 0
+  },
+  "token_summary": {
+    "total_embedding_tokens": 130,
+    "total_prompt_tokens": 6798,
+    "total_completion_tokens": 517,
+    "total_tokens": 7445
+  },
+  "results": [
+    {
+      "question": "Kira-kira kalau kita ngelihat luas wilayah sama total penduduknya, Jepang ini tergolong negara yang padat dan sumpek, atau malah kerasa luas dan sepi ya? Tolong analisis dong berdasarkan datanya.",
+      "status": "ok",
+      "response": {
+        "dataset_id": "41dc92c1",
+        "query": "Kira-kira kalau kita ngelihat luas wilayah sama total penduduknya, Jepang ini tergolong negara yang padat dan sumpek, atau malah kerasa luas dan sepi ya? Tolong analisis dong berdasarkan datanya.",
+        "answer": "Luas wilayah Jepang adalah 377.930 km² dan total penduduknya adalah 123.210.000. Dengan membandingkan luas wilayah dan jumlah penduduk, Jepang tergolong negara yang padat penduduk. Hal ini menunjukkan bahwa Jepang memiliki kepadatan penduduk yang tinggi, sehingga bisa dianggap sebagai negara yang padat dan sumpek.",
+        "cypher_query": "MATCH (c:Country {commonName: 'Japan'}) RETURN c.area, c.population",
+        "latency_ms": 3947.43,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 2190,
+          "completion_tokens": 112,
+          "embedding_tokens": 61,
+          "total_tokens": 2363,
+          "model": "gpt-4o-mini"
+        },
+        "total_tokens": 2363,
+        "contexts": [
+          "{\"c.area\": 377930.0, \"c.population\": 123210000}"
+        ],
+        "timestamp": "2026-06-13T15:37:36.454400"
+      }
+    },
+    {
+      "question": "Jika saya ingin berwisata ke Italia dan ingin membayar menggunakan mata uang yang sama di negara tetangganya, negara mana saja yang bisa saya kunjungi tanpa perlu menukar uang?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "41dc92c1",
+        "query": "Jika saya ingin berwisata ke Italia dan ingin membayar menggunakan mata uang yang sama di negara tetangganya, negara mana saja yang bisa saya kunjungi tanpa perlu menukar uang?",
+        "answer": "Negara tetangga Italia yang menggunakan mata uang yang sama (EUR) dan bisa Anda kunjungi tanpa perlu menukar uang adalah Slovenia, Austria, dan Prancis.",
+        "cypher_query": "MATCH (c:Country {commonName: 'Italy'}) RETURN c.commonName, c.borders | MATCH (c:Country {commonName: 'Italy'})-[:HAS_CURRENCY]->(cur:Currency) RETURN cur.key | MATCH (c:Country)-[:HAS_CURRENCY]->(cur:Currency) WHERE c.commonName IN ['France', 'Switzerland', 'Austria', 'Slovenia'] AND cur.key = 'EUR' RETURN c.commonName",
+        "latency_ms": 4840.12,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 2377,
+          "completion_tokens": 211,
+          "embedding_tokens": 46,
+          "total_tokens": 2634,
+          "model": "gpt-4o-mini"
+        },
+        "total_tokens": 2634,
+        "contexts": [
+          "{\"c.commonName\": \"Italy\", \"c.borders\": [\"AUT\", \"FRA\", \"SMR\", \"SVN\", \"CHE\", \"VAT\"]}",
+          "{\"cur.key\": \"EUR\"}",
+          "{\"c.commonName\": \"Slovenia\"}",
+          "{\"c.commonName\": \"Austria\"}",
+          "{\"c.commonName\": \"France\"}"
+        ],
+        "timestamp": "2026-06-13T15:37:43.339127"
+      }
+    },
+    {
+      "question": "Jika dari Indonesia, lebih barat inggris atau italia? Tolong jelaskan dengan data yang ada.",
+      "status": "ok",
+      "response": {
+        "dataset_id": "41dc92c1",
+        "query": "Jika dari Indonesia, lebih barat inggris atau italia? Tolong jelaskan dengan data yang ada.",
+        "answer": "Dari data yang ada, koordinat Inggris adalah 54.0° N, -2.0° E dan koordinat Italia adalah 42.8333° N, 12.8333° E. \n\nKarena Indonesia terletak di sekitar 6° S, 106° E, maka Inggris yang berada di 2° E lebih jauh ke barat dibandingkan Italia yang berada di 12.8333° E. \n\nJadi, Inggris lebih barat daripada Italia.",
+        "cypher_query": "MATCH (c:Country {commonName: 'United Kingdom'}) RETURN c.commonName, c.latlng | MATCH (c:Country {commonName: 'Italy'}) RETURN c.commonName, c.latlng",
+        "latency_ms": 5568.14,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 2231,
+          "completion_tokens": 194,
+          "embedding_tokens": 23,
+          "total_tokens": 2448,
+          "model": "gpt-4o-mini"
+        },
+        "total_tokens": 2448,
+        "contexts": [
+          "{\"c.commonName\": \"United Kingdom\", \"c.latlng\": [54.0, -2.0]}",
+          "{\"c.commonName\": \"Italy\", \"c.latlng\": [42.83333333, 12.83333333]}"
+        ],
+        "timestamp": "2026-06-13T15:37:50.933428"
+      }
+    }
+  ]
+}

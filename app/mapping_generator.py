@@ -57,6 +57,7 @@ Simpan sebagai SATU property (type: "array"). JANGAN dipecah per indeks.
 
 SETIAP field bertipe object atau array of object WAJIB jadi related_node.
 Tidak ada pengecualian. TIDAK ADA flatten ke node induk.
+Jika ada Array of Object di dalam Array of Object, JANGAN DIABAIKAN. Field tersebut WAJIB masuk ke dalam array "child_nodes" milik node induknya. Jika Anda menghilangkan satu saja field array of object, output Anda dianggap GAGAL total.
 
 ### 3A — Dua level "field" yang berbeda scope-nya
 
@@ -342,42 +343,25 @@ def generate_graph_mapping(
     schemas: dict,
     api_key: str | None = None,
 ) -> tuple[dict, dict]:
-    """
-    Generate graph mapping dari schemas (output extract_schema).
+    client = OpenAI(api_key=api_key or os.environ.get("OPENAI_API_KEY"))
+    model  = "gpt-4o-mini"
 
-    Args:
-        schemas: {"key1": schema1, "key2": schema2, ...}
-        api_key: OpenAI API key
-
-    Returns:
-        Tuple (mapping_dict, token_usage)
-
-        mapping_dict — format single atau multi tergantung jumlah list
-
-        token_usage = {
-            "prompt_tokens":     int,   # ground truth dari API
-            "completion_tokens": int,   # ground truth dari API
-            "total_tokens":      int,   # prompt + completion
-            "model":             str,
-            "source":            "llm",
-        }
-    """
-    client    = OpenAI(api_key=api_key or os.environ.get("OPENAI_API_KEY"))
-    data_keys = [k for k in schemas if k != "_meta"]
-    is_multi  = len(data_keys) > 1
-    model     = "gpt-4o-mini"
+    # OTOMATIS DETEKSI: 
+    # Jika schemas memiliki kunci "type" (misal: "type": "object"), artinya ini skema tunggal murni.
+    # Jika tidak ada kunci "type", berarti ini kumpulan banyak skema (Multi-Entity).
+    is_multi = isinstance(schemas, dict) and "type" not in schemas
 
     if is_multi:
         schemas_str = ""
-        for key in data_keys:
+        for key in schemas:
             schemas_str += f"\n### List: \"{key}\"\n"
             schemas_str += json.dumps(schemas[key], indent=2)
             schemas_str += "\n"
-        prompt = USER_PROMPT_MULTI.format(n=len(data_keys), schemas_str=schemas_str)
+        prompt = USER_PROMPT_MULTI.format(n=len(schemas), schemas_str=schemas_str)
         system = SYSTEM_PROMPT_MULTI
     else:
-        key    = data_keys[0]
-        prompt = USER_PROMPT_SINGLE.format(schema=json.dumps(schemas[key], indent=2))
+        # Langsung kirim skema tunggal utuh dari root tanpa penghalang kunci "data"
+        prompt = USER_PROMPT_SINGLE.format(schema=json.dumps(schemas, indent=2))
         system = SYSTEM_PROMPT_SINGLE
 
     response = client.chat.completions.create(
@@ -391,7 +375,6 @@ def generate_graph_mapping(
         response_format={"type": "json_object"},
     )
 
-    # ── Token usage — ground truth dari OpenAI API ──
     token_usage = {
         "prompt_tokens":     response.usage.prompt_tokens, # type: ignore
         "completion_tokens": response.usage.completion_tokens, # type: ignore

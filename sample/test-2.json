@@ -1,5 +1,14 @@
 {
-  "source": "WHO",
-  "year": 2024,
-  "data": [{ "country": "AF", "cases": 234174 }]
+  "mahasiswa": [
+    {
+      "nim": "21102601",
+      "nama": "Wildan"
+    }
+  ],
+  "matakuliah": [
+    {
+      "kode": "IF301",
+      "nama_matkul": "Sistem Basis Data Graf"
+    }
+  ]
 }

@@ -30,7 +30,7 @@ import requests
 BASE_URL = "http://localhost:8000/api/v1"
 
 QUESTIONS = [
-    "FoodLab Drink ada di kavling nomer berapa",
+    # "FoodLab Drink ada di kavling nomer berapa",
     # countries.json
     # "Apa ibu kota resmi dari negara Italia?",
     # "Mata uang apa yang digunakan oleh Bhutan, dan apa simbolnya?",
@@ -51,9 +51,9 @@ QUESTIONS = [
     # "Berapa total jumlah transaksi berhasil dari semua tenant yang terdaftar dalam data?",
     # "Tenant mana yang memiliki jumlah item menu paling banyak?",
     # "Berapa rata-rata harga seluruh menu yang tersedia di tenant Cibus Spesial Geprek?",
-    # "Apakah tenant Cibus Spesial Geprek masih bisa melayani pembelian jika saya datang pada pukul 7 malam?",
-    # "Apa menu paling lengkap yang dijual Jagir Catering?",
-    # "Menu apa yang paling cocok untuk saya pesan di Cibus Spesial Geprek jika saya menyukai makanan pedas namun ingin pilihan yang paling terjangkau?",
+    "Apakah tenant Cibus Spesial Geprek masih bisa melayani pembelian jika saya datang pada pukul 7 malam?",
+    "Apa menu paling lengkap yang dijual Jagir Catering?",
+    "Menu apa yang paling cocok untuk saya pesan di Cibus Spesial Geprek jika saya menyukai makanan pedas namun ingin pilihan yang paling terjangkau?",
     
     # news.json
     # "Siapa penulis artikel dengan judul \"GOP's Health Care Bill Would Drive Up Unintended Pregnancies, Make Abortions Unaffordable\"?",

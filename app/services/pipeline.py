@@ -25,43 +25,67 @@ from app.utils.neo4j_utils import (
 
 
 # ═══════════════════════════════════════════════════════════════
-# STEP 1 — NORMALIZE
+# STEP 1 — NORMALIZE (Disesuaikan tanpa _meta)
 # ═══════════════════════════════════════════════════════════════
 
 def step_normalize(
     dataset_id: str,
     json_data:  Any,
-) -> tuple[NormalizeStatus, dict, dict]:
+) -> tuple[NormalizeStatus, dict | list, dict]:
     """
     Normalize JSON + extract schema via genson.
 
     Returns:
-        (normalize_status, normalized_root, schemas)
+        (normalize_status, normalized_data, schemas)
     """
     from app.normalizer import process as normalize_and_schema
 
-    normalized_root, schemas = normalize_and_schema(
+    normalized_data, schemas = normalize_and_schema(
         json_data,
         save_dir=upload_dir(dataset_id),
     )
-    pipeline_meta = normalized_root.get("_meta", {})
-    data_keys     = [k for k in normalized_root if k != "_meta"]
+    
+    # Hitung metrik secara dinamis berdasarkan bentuk data baru
+    list_count = 0
+    total_records = 0
+    lists_info = {}
+
+    if isinstance(normalized_data, list):
+        # Plain List
+        list_count = 1
+        total_records = len(normalized_data)
+        lists_info = {"root_list": total_records}
+        
+    elif isinstance(normalized_data, dict):
+        # Cek apakah Multi-Entity (semua value adalah list)
+        is_multi = len(normalized_data) > 0 and all(isinstance(v, list) for v in normalized_data.values())
+        
+        if is_multi:
+            list_count = len(normalized_data)
+            for key, records in normalized_data.items():
+                lists_info[key] = len(records)
+                total_records += len(records)
+        else:
+            # Single Object Dict
+            list_count = 1
+            total_records = 1
+            lists_info = {"single_object": 1}
 
     status = NormalizeStatus(
         status        = "success",
-        list_count    = len(data_keys),
-        total_records = pipeline_meta.get("total_records", 0),
-        lists         = {k: len(normalized_root[k]) for k in data_keys},
-        warnings      = pipeline_meta.get("warnings", []),
-        message       = f"{len(data_keys)} list, {pipeline_meta.get('total_records', 0)} records.",
+        list_count    = list_count,
+        total_records = total_records,
+        lists         = lists_info,
+        warnings      = [], # Warnings dihapus karena prinsip lossless
+        message       = f"{list_count} entitas, total {total_records} records.",
     )
 
-    print(f"✅ Normalize | {len(data_keys)} lists | dataset={dataset_id}")
-    return status, normalized_root, schemas
+    print(f"✅ Normalize | {list_count} entities | dataset={dataset_id}")
+    return status, normalized_data, schemas
 
 
 # ═══════════════════════════════════════════════════════════════
-# STEP 2 — MAPPING
+# STEP 2 — MAPPING (Tetap sama)
 # ═══════════════════════════════════════════════════════════════
 
 def step_mapping(
@@ -69,12 +93,7 @@ def step_mapping(
     schemas:    dict,
     override:   dict | None,
 ) -> tuple[MappingStatus, dict]:
-    """
-    Generate atau load mapping. Prioritas: override → cached → LLM.
-
-    Returns:
-        (mapping_status, mapping)
-    """
+    """Generate atau load mapping. Prioritas: override → cached → LLM."""
     from app.mapping_generator import (
         generate_graph_mapping,
         is_multi_mapping,
@@ -110,7 +129,7 @@ def step_mapping(
     if is_multi_mapping(mapping):
         status = MappingStatus(
             status          = "success",
-            source          = source,
+            source          = "override" if override else "llm",
             mode            = mode,
             entities        = [e["main_node"]["label"] for e in mapping.get("entities", [])],
             cross_relations = len(mapping.get("cross_relations", [])),
@@ -121,7 +140,7 @@ def step_mapping(
     else:
         status = MappingStatus(
             status         = "success",
-            source         = source,
+            source         = "override" if override else "llm",
             mode           = mode,
             main_node      = mapping.get("main_node", {}).get("label"),
             related_nodes  = len(mapping.get("related_nodes", [])),
@@ -138,12 +157,12 @@ def step_mapping(
 
 
 # ═══════════════════════════════════════════════════════════════
-# STEP 3 — BUILD GRAPH
+# STEP 3 — BUILD GRAPH (Ganti parameter normalized_root)
 # ═══════════════════════════════════════════════════════════════
 
 def step_build_graph(
     dataset_id:      str,
-    normalized_root: dict,
+    normalized_data: dict | list,
     mapping:         dict,
     rebuild:         bool,
 ) -> GraphBuildStatus:
@@ -164,7 +183,7 @@ def step_build_graph(
             settings.NEO4J_USER,
             settings.NEO4J_PASSWORD,
         )
-        builder.build(normalized_root, mapping, clear_first=True)
+        builder.build(normalized_data, mapping, clear_first=True)
         builder.close()
 
         nodes, rels = count_neo4j()
@@ -187,7 +206,7 @@ def step_build_graph(
 
 
 # ═══════════════════════════════════════════════════════════════
-# STEP 4 — EMBED
+# STEP 4 — EMBED & RESOLVE (Tetap sama)
 # ═══════════════════════════════════════════════════════════════
 
 def step_embed(
@@ -197,12 +216,7 @@ def step_embed(
     build:        bool,
     meta:         dict,
 ) -> tuple[EmbedStatus, str | None, str | None, str | None]:
-    """
-    Build vector index (HNSW) + fulltext index (BM25) + embed semua node.
-
-    Returns:
-        (embed_status, vec_index_name, ft_index_name, node_label)
-    """
+    
     vec_index_name: str | None = meta.get("vec_index_name")
     ft_index_name:  str | None = meta.get("ft_index_name")
     node_label:     str | None = meta.get("node_label")
@@ -278,24 +292,12 @@ def step_embed(
             vec_index_name, ft_index_name, node_label,
         )
 
-
-# ═══════════════════════════════════════════════════════════════
-# RESOLVE OVERALL STATUS
-# ═══════════════════════════════════════════════════════════════
-
 def resolve_overall_status(
     normalize_status: NormalizeStatus,
     mapping_status:   MappingStatus,
     graph_status:     GraphBuildStatus,
     embed_status:     EmbedStatus,
 ) -> tuple[str, str]:
-    """
-    Tentukan status dan message dari hasil semua step.
-
-    Returns:
-        (status, message)
-        status: "success" | "partial" | "failed"
-    """
     norm_ok    = normalize_status.status == "success"
     mapping_ok = mapping_status.status   == "success"
     graph_ok   = graph_status.status     in ("success", "skipped")

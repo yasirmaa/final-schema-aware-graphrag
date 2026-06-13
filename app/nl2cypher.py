@@ -247,27 +247,63 @@ def build_graph_schema_str(mapping: dict) -> str:
     lines: list[str] = []
     ctx = mapping.get("context", "")
     if ctx:
-        lines.append(f"Dataset: {ctx}\n")
+        lines.append(f"Dataset Context: {ctx}\n")
 
-    main = mapping["main_node"]
-    lines.append(f"Node Utama: (:{main['label']})")
-    lines.append(f"  Identifier : {main['identifier_property']}")
-    lines.append("  Properties (akses via alias, contoh: c.cases):")
-    for p in main.get("properties", []):
-        lines.append(f"    - {p['property_name']} ({p['type']})")
+    # ── FUNGSI REKURSIF UNTUK NODE TURUNAN ─────────────────────
+    def _print_related_nodes(nodes_list, depth=0):
+        indent = " " * (depth * 3)
+        for node in nodes_list:
+            lines.append(f"\n{indent}Node: (:{node['label']})")
+            lines.append(f"{indent}   Relasi dari {node.get('parent_label', 'Unknown')}: [:{node['relation']}]")
+            
+            if node.get("merge_by"):
+                lines.append(f"{indent}   Identifier : {node['merge_by']}")
+                
+            lines.append(f"{indent}   Properties:")
+            for p in node.get("properties", []):
+                lines.append(f"{indent}    - {p['property_name']} ({p['type']})")
+            
+            if node.get("child_nodes"):
+                _print_related_nodes(node["child_nodes"], depth + 1)
 
-    for node in mapping.get("related_nodes", []):
-        lines.append(f"\nNode: (:{node['label']})")
-        lines.append(f"  Relasi dari {main['label']}: [:{node['relation']}]")
-        lines.append("  Properties:")
-        for p in node.get("properties", []):
+    # ── FUNGSI HELPER UNTUK MENCETAK SATU ENTITAS UTUH ──────────
+    def _print_entity(entity_mapping: dict):
+        main = entity_mapping.get("main_node")
+        if not main:
+            return
+            
+        lines.append(f"Node Utama: (:{main['label']})")
+        lines.append(f"   Identifier : {main.get('identifier_property', 'N/A')}")
+        lines.append("   Properties (akses via alias):")
+        for p in main.get("properties", []):
             lines.append(f"    - {p['property_name']} ({p['type']})")
 
-    for ref in mapping.get("reference_relations", []):
-        lines.append(
-            f"\nRelasi Referensi: "
-            f"(:{main['label']})-[:{ref['relation']}]->(:{ref['target_label']})"
-        )
+        if "related_nodes" in entity_mapping:
+            _print_related_nodes(entity_mapping["related_nodes"], depth=0)
+
+        if entity_mapping.get("reference_relations"):
+            lines.append("\nRelasi Referensi:")
+            for ref in entity_mapping["reference_relations"]:
+                lines.append(f"   (:{main['label']})-[:{ref['relation']}]->(:{ref['target_label']})")
+
+    # ── LOGIKA DETEKSI MULTI-ENTITY VS SINGLE-ENTITY ────────────
+    if "entities" in mapping:
+        # MODE MULTI-ENTITY
+        for entity in mapping["entities"]:
+            _print_entity(entity)
+            lines.append("\n" + "─" * 40 + "\n")
+            
+        # Cetak cross_relations jika ada relasi antar entitas yang berbeda
+        if mapping.get("cross_relations"):
+            lines.append("Cross Relations (Relasi Antar Entity):")
+            for cr in mapping["cross_relations"]:
+                lines.append(
+                    f"   (:{cr['from_label']})-[:{cr['relation']}]->(:{cr['to_label']}) "
+                    f"ON MATCH {cr.get('match_property', 'N/A')}"
+                )
+    else:
+        # MODE SINGLE-ENTITY
+        _print_entity(mapping)
 
     return "\n".join(lines)
 

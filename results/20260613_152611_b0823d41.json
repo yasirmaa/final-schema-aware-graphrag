@@ -1,0 +1,67 @@
+{
+  "dataset_id": "b0823d41",
+  "mode": "Hybrid RAG",
+  "upload_and_process": {
+    "dataset_id": "b0823d41",
+    "filename": "news-sample.json",
+    "file_size": 214942,
+    "records": 500,
+    "normalize": {
+      "status": "success",
+      "list_count": 1,
+      "total_records": 500,
+      "lists": {
+        "root_list": 500
+      },
+      "warnings": [],
+      "message": "1 entitas, total 500 records."
+    },
+    "mapping": {
+      "status": "success",
+      "source": "llm",
+      "mode": "single-entity",
+      "main_node": "Article",
+      "related_nodes": 0,
+      "entities": [],
+      "cross_relations": 0,
+      "warnings": [
+        "⚠️  identifier_property 'link' tidak ditemukan di main_node.properties"
+      ],
+      "message": "Mapping [single-entity] dari sumber: llm.",
+      "mapping_tokens": 2602
+    },
+    "graph": {
+      "status": "success",
+      "rebuilt": true,
+      "total_nodes": 500,
+      "total_relationships": 0,
+      "message": "Graph: 500 nodes, 0 relationships."
+    },
+    "embed": {
+      "status": "success",
+      "node_label": "Article",
+      "vec_index_name": "vec_article",
+      "ft_index_name": "ft_article",
+      "total_embedded": 500,
+      "embedding_tokens": 54896,
+      "message": "500 node (:Article) di-embed. Vector: 'vec_article', Fulltext: 'ft_article'."
+    },
+    "status": "success",
+    "elapsed_sec": 49.66,
+    "message": "Pipeline selesai. Dataset siap di-query via POST /query.",
+    "latency_ms": 49660.0,
+    "timestamp": "2026-06-13T15:26:07.745041"
+  },
+  "query_stats": {
+    "total": 0,
+    "succeeded": 0,
+    "failed": 0
+  },
+  "token_summary": {
+    "total_embedding_tokens": 0,
+    "total_prompt_tokens": 0,
+    "total_completion_tokens": 0,
+    "total_tokens": 0
+  },
+  "results": []
+}

@@ -94,13 +94,7 @@ async def upload_and_process(
         except Exception as exc:
             raise HTTPException(status_code=422, detail=f"JSON tidak valid: {exc}")
 
-# Validasi hanya dilakukan jika root data berupa list (array)
-    if isinstance(parsed, list):
-        for i, item in enumerate(parsed):
-            if not isinstance(item, dict):
-                raise HTTPException(status_code=422, detail=f"Item ke-{i} di dalam array bukan object JSON.")
-    # Jika bukan list dan bukan dict (misal root-nya cuma string/angka)
-    elif not isinstance(parsed, dict):
+    if not isinstance(parsed, (dict, list)):
         raise HTTPException(status_code=422, detail="Root JSON harus berupa Object {...} atau Array of Objects [{...}].")
 
     override_dict: dict | None = None
@@ -122,7 +116,7 @@ async def upload_and_process(
         "dataset_id":     dataset_id,
         "filename":       file.filename,
         "file_size":      len(normalized_content),
-        "records":        len(parsed),
+        "records":        len(parsed) if isinstance(parsed, list) else 1,
         "status":         "uploading",
         "created_at":     datetime.now().isoformat(),
         "processed_at":   None,
@@ -134,12 +128,13 @@ async def upload_and_process(
     }
     save_meta(dataset_id, meta)
 
-    print(f"\n📁 Upload   | {file.filename} | {len(normalized_content)} bytes | {len(parsed)} records | dataset={dataset_id}")
+    print(f"\n📁 Upload   | {file.filename} | {len(normalized_content)} bytes | dataset={dataset_id}")
 
     t_start = time.time()
 
     try:
-        normalize_status, normalized_root, schemas = step_normalize(
+        # PERUBAHAN: normalized_root -> normalized_data
+        normalize_status, normalized_data, schemas = step_normalize(
             dataset_id, load_json_file(dataset_id)
         )
     except HTTPException:
@@ -158,7 +153,8 @@ async def upload_and_process(
         save_meta(dataset_id, meta)
         raise HTTPException(status_code=500, detail=f"Pembuatan mapping gagal: {exc}")
 
-    graph_status = step_build_graph(dataset_id, normalized_root, mapping, rebuild_graph)
+    # PERUBAHAN: normalized_root -> normalized_data
+    graph_status = step_build_graph(dataset_id, normalized_data, mapping, rebuild_graph)
 
     embed_status, vec_index_name, ft_index_name, node_label = step_embed(
         dataset_id, mapping, graph_status, build_vectors, meta
@@ -194,7 +190,7 @@ async def upload_and_process(
         dataset_id = dataset_id,
         filename   = file.filename,
         file_size  = len(normalized_content),
-        records    = len(parsed),
+        records    = meta["records"],
         normalize      = normalize_status,
         mapping        = mapping_status,
         graph          = graph_status,
