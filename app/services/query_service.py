@@ -13,43 +13,20 @@ from app.core.config import settings
 
 
 # ═══════════════════════════════════════════════════════════════
-# SCHEMA STRING
+# SCHEMA STRING (Disederhanakan untuk Menghindari Duplikasi Kode)
 # ═══════════════════════════════════════════════════════════════
 
 def build_schema_str(mapping: dict) -> str:
-    """Konversi mapping (single atau multi-entity) ke teks schema untuk NL2Cypher."""
-    from app.mapping_generator import is_multi_mapping
-    from app.nl2cypher         import build_graph_schema_str
-
-    lines = [f"Dataset: {mapping.get('context', '')}"]
-
-    if is_multi_mapping(mapping):
-        for entity in mapping.get("entities", []):
-            mn = entity["main_node"]
-            lines.append(f"\nNode: (:{mn['label']})")
-            lines.append(f"  Identifier: {mn['identifier_property']}")
-            lines.append("  Properties:")
-            for p in mn.get("properties", []):
-                lines.append(f"    - {p['property_name']} ({p['type']})")
-            for rn in entity.get("related_nodes", []):
-                lines.append(f"\nNode: (:{rn['label']})")
-                lines.append(f"  Relasi dari {mn['label']}: [:{rn['relation']}]")
-                for p in rn.get("properties", []):
-                    lines.append(f"    - {p['property_name']} ({p['type']})")
-        lines.append("\nCross-Relations:")
-        for cr in mapping.get("cross_relations", []):
-            lines.append(
-                f"  (:{cr['from_label']})-[:{cr['relation']}]->(:{cr['to_label']})"
-                f"  match: {cr['from_field']} = {cr['match_property']}"
-            )
-    else:
-        lines.append(build_graph_schema_str(mapping))
-
-    return "\n".join(lines)
+    """
+    Menggunakan fungsi terpusat dari nl2cypher untuk membangun 
+    skema teks terpadu (Lossless & Bersih dari Noise).
+    """
+    from app.nl2cypher import build_graph_schema_str
+    return build_graph_schema_str(mapping)
 
 
 # ═══════════════════════════════════════════════════════════════
-# KG QUERY RUNNER
+# ... Bagian KG QUERY RUNNER & _EMPTY_TOKENS Tetap Sama ...
 # ═══════════════════════════════════════════════════════════════
 
 _EMPTY_TOKENS: dict = {
@@ -67,15 +44,7 @@ def run_kg_query(
     ft_index_name:  str | None = None,
     node_label:     str | None = None,
 ) -> tuple[str, str, dict, list, str]:
-    """
-    Jalankan NL query ke Neo4j via NL2CypherEngine.
-
-    Returns:
-        (answer, cypher_str, token_dict, contexts, search_mode)
-
-        token_dict keys:
-            prompt_tokens, completion_tokens, embedding_tokens, total_tokens
-    """
+    """Jalankan NL query ke Neo4j via NL2CypherEngine."""
     from app.nl2cypher import NL2CypherEngine
 
     engine = NL2CypherEngine(

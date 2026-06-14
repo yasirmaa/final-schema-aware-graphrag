@@ -30,18 +30,17 @@ import requests
 BASE_URL = "http://localhost:8000/api/v1"
 
 QUESTIONS = [
-    # "FoodLab Drink ada di kavling nomer berapa",
     # countries.json
-    # "Apa ibu kota resmi dari negara Italia?",
-    # "Mata uang apa yang digunakan oleh Bhutan, dan apa simbolnya?",
-    # "Negara apa saja yang berbatasan langsung dengan Laos?",
-    # "Berapa luas wilayah Australia dalam km²?",
-    # "Berapa total populasi gabungan semua negara yang berada di region Oceania?",
-    # "Negara mana yang memiliki luas wilayah terkecil dari seluruh data yang tersedia?",
-    # "Negara mana dengan populasi terbesar di antara negara-negara dalam region Americas?",
-    # "Kira-kira kalau kita ngelihat luas wilayah sama total penduduknya, Jepang ini tergolong negara yang padat dan sumpek, atau malah kerasa luas dan sepi ya? Tolong analisis dong berdasarkan datanya.",
-    # "Jika saya ingin berwisata ke Italia dan ingin membayar menggunakan mata uang yang sama di negara tetangganya, negara mana saja yang bisa saya kunjungi tanpa perlu menukar uang?",
-    # "Jika dari Indonesia, lebih barat inggris atau italia? Tolong jelaskan dengan data yang ada.",
+    "Apa ibu kota resmi dari negara Italia?",
+    "Mata uang apa yang digunakan oleh Bhutan, dan apa simbolnya?",
+    "Negara apa saja yang berbatasan langsung dengan Laos?",
+    "Berapa luas wilayah Australia dalam km²?",
+    "Berapa total populasi gabungan semua negara yang berada di region Oceania?",
+    "Negara mana yang memiliki luas wilayah terkecil dari seluruh data yang tersedia?",
+    "Negara mana dengan populasi terbesar di antara negara-negara dalam region Americas?",
+    "Kira-kira kalau kita ngelihat luas wilayah sama total penduduknya, Jepang ini tergolong negara yang padat dan sumpek, atau malah kerasa luas dan sepi ya? Tolong analisis dong berdasarkan datanya.",
+    "Jika saya ingin berwisata ke Italia dan ingin membayar menggunakan mata uang yang sama di negara tetangganya, negara mana saja yang bisa saya kunjungi tanpa perlu menukar uang?",
+    "Jika dari Indonesia, lebih barat inggris atau italia? Tolong jelaskan dengan data yang ada.",
     
     # tenants.json
     # "Di kavling berapakah tenant Cibus Spesial Geprek berada?",
@@ -51,9 +50,9 @@ QUESTIONS = [
     # "Berapa total jumlah transaksi berhasil dari semua tenant yang terdaftar dalam data?",
     # "Tenant mana yang memiliki jumlah item menu paling banyak?",
     # "Berapa rata-rata harga seluruh menu yang tersedia di tenant Cibus Spesial Geprek?",
-    "Apakah tenant Cibus Spesial Geprek masih bisa melayani pembelian jika saya datang pada pukul 7 malam?",
-    "Apa menu paling lengkap yang dijual Jagir Catering?",
-    "Menu apa yang paling cocok untuk saya pesan di Cibus Spesial Geprek jika saya menyukai makanan pedas namun ingin pilihan yang paling terjangkau?",
+    # "Apakah tenant Cibus Spesial Geprek masih bisa melayani pembelian jika saya datang pada pukul 7 malam?",
+    # "Apa menu paling lengkap yang dijual Jagir Catering?",
+    # "Menu apa yang paling cocok untuk saya pesan di Cibus Spesial Geprek jika saya menyukai makanan pedas namun ingin pilihan yang paling terjangkau?",
     
     # news.json
     # "Siapa penulis artikel dengan judul \"GOP's Health Care Bill Would Drive Up Unintended Pregnancies, Make Abortions Unaffordable\"?",
