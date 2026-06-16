@@ -89,7 +89,7 @@ async def health():
             settings.NEO4J_URI,
             auth=(settings.NEO4J_USER, settings.NEO4J_PASSWORD),
         )
-        with driver.session() as session:
+        with driver.session(database=settings.NEO4J_DATABASE) as session:
             # Versi Neo4j
             neo4j_version = session.run(
                 "CALL dbms.components() YIELD name, versions "

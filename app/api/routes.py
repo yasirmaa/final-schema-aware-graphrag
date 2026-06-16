@@ -17,6 +17,7 @@ import shutil
 import time
 import uuid
 from datetime import datetime
+from app.core.config import settings
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 
@@ -130,10 +131,11 @@ async def upload_and_process(
 
     print(f"\n📁 Upload   | {file.filename} | {len(normalized_content)} bytes | dataset={dataset_id}")
 
-    t_start = time.time()
+    t_total = time.time()
 
+    # ── Step 1: Normalize ────────────────────────────────────
+    t0 = time.time()
     try:
-        # PERUBAHAN: normalized_root -> normalized_data
         normalize_status, normalized_data, schemas = step_normalize(
             dataset_id, load_json_file(dataset_id)
         )
@@ -143,7 +145,10 @@ async def upload_and_process(
         meta["status"] = "failed"
         save_meta(dataset_id, meta)
         raise HTTPException(status_code=500, detail=f"Normalisasi gagal: {exc}")
+    normalize_status.latency_ms = round((time.time() - t0) * 1000, 2)
 
+    # ── Step 2: Mapping ──────────────────────────────────────
+    t0 = time.time()
     try:
         mapping_status, mapping = step_mapping(dataset_id, schemas, override_dict)
     except HTTPException:
@@ -152,19 +157,26 @@ async def upload_and_process(
         meta["status"] = "failed"
         save_meta(dataset_id, meta)
         raise HTTPException(status_code=500, detail=f"Pembuatan mapping gagal: {exc}")
+    mapping_status.latency_ms = round((time.time() - t0) * 1000, 2)
 
-    # PERUBAHAN: normalized_root -> normalized_data
+    # ── Step 3: Build Graph ──────────────────────────────────
+    t0 = time.time()
     graph_status = step_build_graph(dataset_id, normalized_data, mapping, rebuild_graph)
+    graph_status.latency_ms = round((time.time() - t0) * 1000, 2)
 
+    # ── Step 4: Embed ────────────────────────────────────────
+    t0 = time.time()
     embed_status, vec_index_name, ft_index_name, node_label = step_embed(
         dataset_id, mapping, graph_status, build_vectors, meta
     )
+    embed_status.latency_ms = round((time.time() - t0) * 1000, 2)
 
     overall, msg = resolve_overall_status(
         normalize_status, mapping_status, graph_status, embed_status
     )
 
-    elapsed = round(time.time() - t_start, 2)
+    total_latency_ms = round((time.time() - t_total) * 1000, 2)
+
     meta.update({
         "status":       "processed" if overall != "failed" else "failed",
         "processed_at": datetime.now().isoformat(),
@@ -181,26 +193,22 @@ async def upload_and_process(
     save_meta(dataset_id, meta)
 
     print(f"{'─'*55}")
-    print(f"✅ Done     | status={overall} | elapsed={elapsed}s | dataset={dataset_id}")
+    print(f"✅ Done     | status={overall} | latency={total_latency_ms}ms | dataset={dataset_id}")
     print(f"{'─'*55}\n")
-
-    latency_ms = round(elapsed * 1000, 2)
 
     return UploadProcessResponse(
         dataset_id = dataset_id,
         filename   = file.filename,
         file_size  = len(normalized_content),
         records    = meta["records"],
-        normalize      = normalize_status,
-        mapping        = mapping_status,
-        graph          = graph_status,
-        embed          = embed_status,
-        status = overall,
-        elapsed_sec    = elapsed,
-        latency_ms     = latency_ms,
-        message        = msg,
+        normalize  = normalize_status,
+        mapping    = mapping_status,
+        graph      = graph_status,
+        embed      = embed_status,
+        status     = overall,
+        latency_ms = total_latency_ms,
+        message    = msg,
     )
-
 
 # ── POST /query ────────────────────────────────────────────────
 
@@ -274,7 +282,7 @@ async def query_dataset(req: QueryRequest):
                 completion_tokens = tokens.get("completion_tokens", 0),
                 embedding_tokens  = tokens.get("embedding_tokens",  0),
                 total_tokens      = tokens.get("total_tokens",      0),
-                model             = "gpt-4o-mini",
+                model             = settings.LLM_MODEL,
             ),
             total_tokens = tokens.get("total_tokens", 0),
             contexts = contexts,

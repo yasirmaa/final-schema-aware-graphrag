@@ -31,7 +31,7 @@ class TokenUsage(BaseModel):
     completion_tokens: int = 0
     embedding_tokens:  int = 0
     total_tokens:      int = 0
-    model:             str = "gpt-4o-mini"
+    model:             str = "gpt-5-mini"
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -45,24 +45,21 @@ class NormalizeStatus(BaseModel):
     lists:         Dict[str, int] = {}
     warnings:      List[str]      = []
     message:       str            = ""
+    latency_ms:    float          = 0.0  # ← tambah
 
 
 class MappingStatus(BaseModel):
     status:          str
-    source:          str      = ""   # "llm" | "cached" | "override"
-    mode:            str      = ""   # "single-entity" | "multi-entity"
-    # single-entity
+    source:          str      = ""
+    mode:            str      = ""
     main_node:       Optional[str] = None
     related_nodes:   int           = 0
-    # multi-entity
     entities:        List[str] = []
     cross_relations: int       = 0
     warnings:        List[str] = []
     message:         str       = ""
-    mapping_tokens:  int       = Field(
-        default=0,
-        description="Token LLM untuk generate mapping. Nol jika dari cache atau override.",
-    )
+    mapping_tokens:  int       = Field(default=0)
+    latency_ms:      float     = 0.0  # ← tambah
 
 
 class GraphBuildStatus(BaseModel):
@@ -71,21 +68,35 @@ class GraphBuildStatus(BaseModel):
     total_nodes:         int  = 0
     total_relationships: int  = 0
     message:             str  = ""
+    latency_ms:          float = 0.0  # ← tambah
 
 
 class EmbedStatus(BaseModel):
-    """Status proses build vector + fulltext embedding di Neo4j."""
     status:           str
     node_label:       str = ""
     vec_index_name:   str = ""
     ft_index_name:    str = ""
     total_embedded:   int = 0
-    embedding_tokens: int = Field(
-        default=0,
-        description="Token embedding API saat indexing (ground truth API).",
-    )
-    message: str = ""
+    embedding_tokens: int = Field(default=0)
+    message:          str = ""
+    latency_ms:       float = 0.0  # ← tambah
 
+
+class UploadProcessResponse(BaseModel):
+    dataset_id: str
+    filename:   str
+    file_size:  int
+    records:    int
+
+    normalize:   NormalizeStatus
+    mapping:     MappingStatus
+    graph:       GraphBuildStatus
+    embed:       EmbedStatus
+
+    status:      str
+    latency_ms:  float            # ← total, elapsed_sec dihapus
+    message:     str      = ""
+    timestamp:   datetime = Field(default_factory=datetime.now)
 
 class UploadProcessRequest(BaseModel):
     """
@@ -103,32 +114,6 @@ class UploadProcessRequest(BaseModel):
             "mapping_override": None,
         }
     }}
-
-
-class UploadProcessResponse(BaseModel):
-    """
-    Response gabungan dari endpoint POST /upload.
-    Mencakup info file + hasil full pipeline ingest.
-    """
-    # Upload info
-    dataset_id: str
-    filename:   str
-    file_size:  int
-    records:    int   # jumlah item dalam array JSON
-
-    # Pipeline steps
-    normalize:   NormalizeStatus
-    mapping:     MappingStatus
-    graph:       GraphBuildStatus
-    embed:       EmbedStatus
-
-    # Summary
-    status: str    # "success" | "partial" | "failed"
-    elapsed_sec:    float
-    message:        str      = ""
-    latency_ms:     Optional[float] = None
-    timestamp:      datetime = Field(default_factory=datetime.now)
-
 
 # ═══════════════════════════════════════════════════════════════
 # QUERY

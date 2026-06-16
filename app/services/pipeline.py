@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 from typing import Any
+from fastapi import HTTPException
 
 from app.core.config import settings
 from app.models.schemas import (
@@ -113,11 +114,33 @@ def step_mapping(
         source      = "cached"
 
     else:
-        mapping, token_usage = generate_graph_mapping(
-            schemas,
-            api_key=settings.OPENAI_API_KEY,
-        )
+        try:
+            mapping, token_usage = generate_graph_mapping(
+                schemas,
+                api_key=settings.OPENAI_API_KEY,
+            )
+            source = token_usage.get("source", "llm")
+
+        except RuntimeError as e:
+            # Error dari try-catch di generate_graph_mapping (model not found, auth, dll)
+            err_msg = str(e)
+            print(f"❌ Mapping  | LLM error: {err_msg} | dataset={dataset_id}")
+            raise HTTPException(
+                status_code=500,
+                detail=f"LLM mapping gagal: {err_msg}"
+            )
+
+        except Exception as e:
+            # Fallback untuk error tak terduga
+            err_msg = f"{type(e).__name__}: {e}"
+            print(f"❌ Mapping  | Unexpected error: {err_msg} | dataset={dataset_id}")
+            raise HTTPException(
+                status_code=500,
+                detail=f"LLM mapping error tak terduga: {err_msg}"
+            )
+
         warnings = validate_mapping(mapping)
+
         source   = "llm"
 
     with open(mapping_path(dataset_id), "w", encoding="utf-8") as f:

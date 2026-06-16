@@ -27,20 +27,20 @@ from pathlib import Path
 
 import requests
 
-BASE_URL = "http://localhost:8000/api/v1"
+BASE_URL = "http://localhost:8003/api/v1"
 
 QUESTIONS = [
     # countries.json
-    "Apa ibu kota resmi dari negara Italia?",
-    "Mata uang apa yang digunakan oleh Bhutan, dan apa simbolnya?",
-    "Negara apa saja yang berbatasan langsung dengan Laos?",
-    "Berapa luas wilayah Australia dalam km²?",
-    "Berapa total populasi gabungan semua negara yang berada di region Oceania?",
-    "Negara mana yang memiliki luas wilayah terkecil dari seluruh data yang tersedia?",
-    "Negara mana dengan populasi terbesar di antara negara-negara dalam region Americas?",
-    "Kira-kira kalau kita ngelihat luas wilayah sama total penduduknya, Jepang ini tergolong negara yang padat dan sumpek, atau malah kerasa luas dan sepi ya? Tolong analisis dong berdasarkan datanya.",
-    "Jika saya ingin berwisata ke Italia dan ingin membayar menggunakan mata uang yang sama di negara tetangganya, negara mana saja yang bisa saya kunjungi tanpa perlu menukar uang?",
-    "Jika dari Indonesia, lebih barat inggris atau italia? Tolong jelaskan dengan data yang ada.",
+    # "Apa ibu kota resmi dari negara Italia?",
+    # "Mata uang apa yang digunakan oleh Bhutan, dan apa simbolnya?",
+    # "Negara apa saja yang berbatasan langsung dengan Laos?",
+    # "Berapa luas wilayah Australia dalam km²?",
+    # "Berapa total populasi gabungan semua negara yang berada di region Oceania?",
+    # "Negara mana yang memiliki luas wilayah terkecil dari seluruh data yang tersedia?",
+    # "Negara mana dengan populasi terbesar di antara negara-negara dalam region Americas?",
+    # "Kira-kira kalau kita ngelihat luas wilayah sama total penduduknya, Jepang ini tergolong negara yang padat dan sumpek, atau malah kerasa luas dan sepi ya? Tolong analisis dong berdasarkan datanya.",
+    # "Jika saya ingin berwisata ke Italia dan ingin membayar menggunakan mata uang yang sama di negara tetangganya, negara mana saja yang bisa saya kunjungi tanpa perlu menukar uang?",
+    # "Jika dari Indonesia, lebih barat inggris atau italia? Tolong jelaskan dengan data yang ada.",
     
     # tenants.json
     # "Di kavling berapakah tenant Cibus Spesial Geprek berada?",
@@ -55,7 +55,7 @@ QUESTIONS = [
     # "Menu apa yang paling cocok untuk saya pesan di Cibus Spesial Geprek jika saya menyukai makanan pedas namun ingin pilihan yang paling terjangkau?",
     
     # news.json
-    # "Siapa penulis artikel dengan judul \"GOP's Health Care Bill Would Drive Up Unintended Pregnancies, Make Abortions Unaffordable\"?",
+    # "Siapa penulis artikel dengan judul Stress Relief Tips From Around The World?",
     # "Pada tanggal berapa artikel \"Candace Parker Reveals She's Married With A Baby On The Way\" dipublikasikan?",
     # "Apa deskripsi singkat dari artikel \"Americans Don't Trust Iran To Stick To A Nuclear Deal\"?",
     # "Artikel mana yang ditulis oleh Dominique Mosbergen dan masuk ke kategori apa?",
@@ -64,7 +64,7 @@ QUESTIONS = [
     # "Artikel-artikel apa saja yang diterbitkan pada tahun 2017, dan dari kategori apa saja?",
     # "Berikan artikel yang membahas terkait donald trump",
     # "Apakah ada artikel yang membahas kemenangan Oscar Kobe Bryant yang terasa kontroversial?",
-    # "Kalau aku pengen baca artikel kesehatan, tapi nyarinya yang terbitnya sebelum tahun 2013, di data itu ada nggak opsinya?",
+    "Kalau aku pengen baca artikel kesehatan, tapi nyarinya yang terbitnya sebelum tahun 2013, di data itu ada nggak opsinya?",
 ]
 
 # ═══════════════════════════════════════════════════════════════

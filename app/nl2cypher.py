@@ -26,12 +26,19 @@ Tugas Anda: Mengonversi pertanyaan user menjadi satu atau beberapa Cypher query 
 {graph_schema}
 
 ## Aturan Ketat Penulisan Cypher:
-1. NAMA PROPERTI & IDENTIFIER: Gunakan properti yang tertera eksplisit di bawah label node pada skema. Periksa kolom "Identifier:" untuk pencarian entitas unik. DILARANG KERAS menebak/mengarang nama properti (jangan gunakan '.name' atau '.nama' jika tidak ada di daftar properti node tersebut!).
+1. NAMA PROPERTI & IDENTIFIER: Gunakan properti yang tertera eksplisit di bawah label node pada skema. Periksa kolom "Identifier:" untuk pencarian entitas unik. DILARANG KERAS menebak/mengarang nama properti.
 2. DIRECT NODE ENTRY (OPTIMASI JALUR): Jika pertanyaan user merujuk pada entitas spesifik (seperti nama Tenant atau nama Menu), langsung tembak node target tersebut (contoh: MATCH (t:Tenant {{tenantName: 'X'}})). Jangan merunut relasi dari node akar pembungkusnya (seperti MATCH (r:Response)-[:HAS_DATA]->...) kecuali jika user menanyakan metadata global API.
 3. ALIAS & AKSES: Berikan alias pada setiap node (contoh: MATCH (t:Tenant)) dan selalu akses properti melalui alias tersebut (contoh: RETURN t.tenantName).
 4. AMANKAN APOSTROF: Jika string pencarian mengandung tanda petik tunggal (contoh: "Cibus Spesial Geprek's"), bungkus string tersebut menggunakan tanda petik dua (double-quote): `{{tenantName: "Cibus Spesial Geprek's"}}`.
-5. FORMAT OUTPUT: Kembalikan HANYA berupa JSON array. Jangan berikan teks pembuka, penutup, atau penjelasan apa pun di luar blok JSON.
-
+5. LIMIT : Tambahkan LIMIT 5 pada setiap query untuk menjaga performa, kecuali jika pertanyaan secara eksplisit meminta semua hasil. Jika pertanyaan berkaitan terbanyak atau tersedikit, gunakan LIMIT 3 untuk menambah fokus pada hasil paling relevan.
+6. TRANSLASI KEYWORD (BAHASA SESUAI SCHEMA)
+    Jika pertanyaan menggunakan bahasa non-Inggris (misal: Bahasa Indonesia) tetapi entitas/data di schema menggunakan bahasa Inggris, WAJIB terjemahkan entitas tersebut ke bahasa yang sesuai dengan isi database sebelum dimasukkan ke dalam Cypher Query. Jika memfilter properti string, selalu gunakan operator `IN` dengan array yang memuat semua kemungkinan sinonim keyword.
+6. MULTI QUERY — jika pertanyaan butuh data dari lebih dari satu entitas terpisah
+    - Buat query terpisah untuk setiap entitas/data yang dibutuhkan
+    - Beri label deskriptif pada setiap query agar mudah diidentifikasi
+    - KHUSUSNYA untuk relasi berbasis array atau perbandingan antara dua entitas
+7. FORMAT OUTPUT: Kembalikan HANYA berupa JSON array. Jangan berikan teks pembuka, penutup, atau penjelasan apa pun di luar blok JSON.
+    - Satu query → tetap array dengan satu elemen
 Format Output:
 [
   {{
@@ -47,27 +54,23 @@ Format Output:
 # ─────────────────────────────────────────────────────────────
 
 SEARCH_CAPABILITIES_SECTION = """
-## Neo4j Semantic Search (Index Aktif)
+## Neo4j Semantic Search & Hybrid Filtering (Index Aktif)
 Runtime Parameters Otomatis Tersedia:
-  $query_embedding : LIST<FLOAT> ({dims} dim) - Embedding dari pertanyaan user.
-  $vec_index_name  : STRING - Nama index vektor yang aktif.
-  $query_text      : STRING - Teks pertanyaan asli user.
+  $query_embedding : LIST<FLOAT> ({dims} dim)
+  $query_text      : STRING
 
 Panduan Memilih Mode Retrieval:
-- MODE STRUCTURAL (Pure Cypher): Gunakan jika pertanyaan mengandung unsur AGREGASI (berapa, total, rata-rata, count, sum), FILTER EKSAK (ID tertentu, Jam Buka spesifik), atau SUPERLATIVE (termahal, termurah).
-- MODE VECTOR (Semantic Search): Gunakan jika pertanyaan bersifat konseptual, deskriptif, mencari kecocokan makna, atau terdapat perbedaan istilah bahasa.
+- MODE HYBRID (Vector + Filter): SELALU gunakan mode ini jika user mencari suatu entitas berdasarkan deskripsi, makna, topik, atau konteks naratif, bahkan jika pertanyaan tersebut disertai batasan waktu/angka/kategori secara bersamaan.
+- MODE STRUCTURAL: HANYA gunakan mode ini jika pertanyaan MURNI bersifat matematis/agregasi (berapa jumlah, rata-rata) atau MURNI mencari 1 Identifier unik (seperti ID transaksi/Nama spesifik) tanpa unsur pencarian makna.
 
-Sintaks Native Vektor Search (Gunakan Klausa SEARCH untuk Efisiensi):
-MATCH (n:GantiDenganLabelTarget)
-SEARCH n IN (VECTOR INDEX $vec_index_name FOR $query_embedding LIMIT 5)
-RETURN n
+Sintaks Native Hybrid Search (Domain-Agnostic):
+PENTING: Gunakan nama index vektor secara literal, yaitu `{vec_index_name}`.
 
-Sintaks Graph Expansion (Semantic + Traversal Relasi Turunan):
-MATCH (n:GantiDenganLabelTarget)
-SEARCH n IN (VECTOR INDEX $vec_index_name FOR $query_embedding LIMIT 5)
-MATCH (n)-[:REL_TYPE]->(child:LabelChild)
-RETURN n, child
-""".format(dims=settings.EMBEDDING_DIMENSIONS)
+MATCH (n:LabelTarget)
+SEARCH n IN (VECTOR INDEX {vec_index_name} FOR $query_embedding LIMIT 20)
+WHERE n.property_name IN ['VALUE_1', 'VALUE_2'] AND n.numeric_property < batas_angka
+RETURN n... LIMIT 5
+"""
 
 
 # ─────────────────────────────────────────────────────────────
@@ -97,7 +100,7 @@ Bungkus string pencarian ber-apostrof dengan double quote. Kembalikan HANYA JSON
 ANSWER_SYSTEM_PROMPT = """Kamu adalah asisten yang membantu menjawab pertanyaan berdasarkan data hasil database graf.
 Instruksi:
 1. Jawab HANYA berdasarkan konteks data yang diberikan.
-2. Jika jawaban tidak ada dalam konteks, katakan "Saya tidak menemukan informasi tersebut dalam data".
+2. Jika jawaban tidak ada dalam konteks, katakan "Saya tidak menemukan informasi tersebut dalam data". 
 3. Jawab secara ringkas, padat, dan langsung pada intinya."""
 
 
@@ -219,8 +222,19 @@ class NL2CypherEngine:
         return resp.data[0].embedding, tokens
 
     def _build_system_prompt(self) -> str:
-        capabilities = SEARCH_CAPABILITIES_SECTION if self.search_enabled else ""
-        return CYPHER_SYSTEM_PROMPT.replace("{graph_schema}", self.schema_str).replace("{search_capabilities_section}", capabilities)
+        if self.search_enabled:
+            capabilities = SEARCH_CAPABILITIES_SECTION.format(
+                dims=settings.EMBEDDING_DIMENSIONS,
+                vec_index_name=self.vec_index_name
+            )
+        else:
+            capabilities = ""
+                
+        return CYPHER_SYSTEM_PROMPT.replace(
+            "{graph_schema}", self.schema_str
+        ).replace(
+            "{search_capabilities_section}", capabilities
+        )
 
     def _sanitize_cypher(self, cypher: str) -> str:
         def replace_single_quoted(match: re.Match) -> str:
@@ -233,14 +247,14 @@ class NL2CypherEngine:
             {"role": "system", "content": self._build_system_prompt()},
             {"role": "user",   "content": question},
         ]
-        response = self.client.chat.completions.create(model="gpt-4o", messages=messages, temperature=0, max_tokens=1000)
+        response = self.client.chat.completions.create(model=settings.LLM_MODEL, messages=messages, max_completion_tokens=1000)
 
         pt = response.usage.prompt_tokens # type: ignore
         ct = response.usage.completion_tokens # type: ignore
         self.total_prompt_tokens     += pt
         self.total_completion_tokens += ct
         self.token_history.append({
-            "step": "generate_cyphers", "model": "gpt-4o",
+            "step": "generate_cyphers", "model": settings.LLM_MODEL,
             "prompt_tokens": pt, "completion_tokens": ct, "embedding_tokens": 0, "total_tokens": response.usage.total_tokens, # type: ignore
         })
 
@@ -264,14 +278,14 @@ class NL2CypherEngine:
             {"role": "system", "content": self._build_system_prompt()},
             {"role": "user",   "content": prompt},
         ]
-        response = self.client.chat.completions.create(model="gpt-4o", messages=messages, temperature=0, max_tokens=500)
+        response = self.client.chat.completions.create(model=settings.LLM_MODEL, messages=messages, max_completion_tokens=500)
 
         pt = response.usage.prompt_tokens # type: ignore
         ct = response.usage.completion_tokens # type: ignore
         self.total_prompt_tokens     += pt
         self.total_completion_tokens += ct
         self.token_history.append({
-            "step": "fix_cypher", "model": "gpt-4o",
+            "step": "fix_cypher", "model": settings.LLM_MODEL,
             "prompt_tokens": pt, "completion_tokens": ct, "embedding_tokens": 0, "total_tokens": response.usage.total_tokens, # type: ignore
         })
 
@@ -313,7 +327,12 @@ class NL2CypherEngine:
                     break
                 except Exception as e:
                     error = str(e)
+                    # Tambahkan baris ini untuk melihat error asli dari Neo4j:
+                    print(f"\n[DEBUG ERROR] Attempt {attempt}")
+                    print(f"[DEBUG ERROR] Cypher: {cypher}")
+                    print(f"[DEBUG ERROR] Pesan: {error}\n")
                     if attempt < self.max_retries:
+                        print(cypher)
                         fixed  = self.fix_cypher(question, {"label": label, "cypher": cypher}, error)
                         cypher = self._sanitize_cypher(fixed.get("cypher", cypher))
 
@@ -331,7 +350,7 @@ class NL2CypherEngine:
             {"role": "system", "content": ANSWER_SYSTEM_PROMPT},
             {"role": "user",   "content": context},
         ]
-        response = self.client.chat.completions.create(model=settings.LLM_MODEL, messages=messages, temperature=0.3, max_tokens=800)
+        response = self.client.chat.completions.create(model=settings.LLM_MODEL, messages=messages, max_completion_tokens=800)
 
         pt = response.usage.prompt_tokens # type: ignore
         ct = response.usage.completion_tokens # type: ignore

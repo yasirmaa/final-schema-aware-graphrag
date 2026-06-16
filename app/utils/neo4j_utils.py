@@ -91,7 +91,7 @@ def count_neo4j() -> tuple[int, int]:
             settings.NEO4J_URI,
             auth=(settings.NEO4J_USER, settings.NEO4J_PASSWORD),
         )
-        with driver.session() as session:
+        with driver.session(database=settings.NEO4J_DATABASE) as session:
             nodes = session.run("MATCH (n) RETURN count(n) AS c").single()["c"] # type: ignore
             rels  = session.run("MATCH ()-[r]->() RETURN count(r) AS c").single()["c"] # type: ignore
         driver.close()

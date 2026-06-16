@@ -31,10 +31,10 @@ class Settings:
     NEO4J_URI:      str = os.environ.get("NEO4J_URI",      "bolt://127.0.0.1:7687")
     NEO4J_USER:     str = os.environ.get("NEO4J_USER",     "neo4j")
     NEO4J_PASSWORD: str = os.environ.get("NEO4J_PASSWORD", "password")
-
+    NEO4J_DATABASE: str = os.environ.get("NEO4J_DATABASE", "rag2")
     # ── OpenAI ────────────────────────────────────────────────
     OPENAI_API_KEY: str | None = os.environ.get("OPENAI_API_KEY")
-    LLM_MODEL:     str        = "gpt-4o-mini"
+    LLM_MODEL:     str        = "gpt-5-mini"
     EMBEDDING_MODEL:   str        = "text-embedding-3-large"
     EMBEDDING_DIMENSIONS: int      = 3072
 

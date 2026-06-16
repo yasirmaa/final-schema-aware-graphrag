@@ -12,8 +12,10 @@ from __future__ import annotations
 
 import json
 import os
+from typing import Any
 from openai import OpenAI
-
+from app.core.config import settings
+from openai import APIConnectionError, APITimeoutError, APIStatusError
 
 # ─────────────────────────────────────────────────────────────
 # SYSTEM PROMPT — SINGLE ENTITY
@@ -342,52 +344,83 @@ Jalankan checklist untuk setiap entity sebelum return. Kembalikan hanya JSON."""
 def generate_graph_mapping(
     schemas: dict,
     api_key: str | None = None,
-) -> tuple[dict, dict]:
+) -> tuple[dict[str, Any], dict[str, Any]]:
     client = OpenAI(api_key=api_key or os.environ.get("OPENAI_API_KEY"))
-    model  = "gpt-4o-mini"
+    model = settings.LLM_MODEL  # contoh: "gpt-5-mini"
 
-    # OTOMATIS DETEKSI: 
-    # Jika schemas memiliki kunci "type" (misal: "type": "object"), artinya ini skema tunggal murni.
-    # Jika tidak ada kunci "type", berarti ini kumpulan banyak skema (Multi-Entity).
+    # Deteksi multi / single schema
     is_multi = isinstance(schemas, dict) and "type" not in schemas
 
     if is_multi:
         schemas_str = ""
         for key in schemas:
-            schemas_str += f"\n### List: \"{key}\"\n"
-            schemas_str += json.dumps(schemas[key], indent=2)
+            schemas_str += f'\n### List: "{key}"\n'
+            schemas_str += json.dumps(schemas[key], indent=2, ensure_ascii=False)
             schemas_str += "\n"
+
         prompt = USER_PROMPT_MULTI.format(n=len(schemas), schemas_str=schemas_str)
         system = SYSTEM_PROMPT_MULTI
     else:
-        # Langsung kirim skema tunggal utuh dari root tanpa penghalang kunci "data"
-        prompt = USER_PROMPT_SINGLE.format(schema=json.dumps(schemas, indent=2))
+        prompt = USER_PROMPT_SINGLE.format(schema=json.dumps(schemas, indent=2, ensure_ascii=False))
         system = SYSTEM_PROMPT_SINGLE
 
-    response = client.chat.completions.create(
-        model=model,
-        messages=[
-            {"role": "system", "content": system},
-            {"role": "user",   "content": prompt},
-        ],
-        temperature=0,
-        max_tokens=3000,
-        response_format={"type": "json_object"},
-    )
+    try:
+        response = client.responses.create(
+            model=model,
+            input=[
+                {"role": "system", "content": system},
+                {"role": "user", "content": prompt},
+            ],
+            text={
+                "format": {
+                    "type": "json_object"
+                }
+            },
+        )
 
+    except APIStatusError as e:
+        if e.status_code == 404:
+            raise RuntimeError(f"Model '{model}' tidak ditemukan. Ganti model string.") from e
+        elif e.status_code == 400:
+            raise RuntimeError(f"Bad request — model '{model}' / parameter request tidak valid: {e}") from e
+        elif e.status_code == 401:
+            raise RuntimeError("API key tidak valid. Periksa OPENAI_API_KEY.") from e
+        elif e.status_code == 429:
+            raise RuntimeError("Rate limit / quota OpenAI habis.") from e
+        else:
+            raise RuntimeError(f"API error ({e.status_code}): {e}") from e
+
+    except APIConnectionError as e:
+        raise RuntimeError("Tidak dapat terhubung ke OpenAI API. Periksa koneksi.") from e
+
+    except Exception as e:
+        raise RuntimeError(f"Error tak terduga saat request OpenAI: {type(e).__name__}: {e}") from e
+
+    # Responses API: ambil teks output final
+    raw_text = getattr(response, "output_text", None)
+    if raw_text is None or not str(raw_text).strip():
+        raise RuntimeError("OpenAI mengembalikan output kosong.")
+
+    raw_text = raw_text.strip()
+
+    try:
+        mapping = json.loads(raw_text)
+    except json.JSONDecodeError as e:
+        raise RuntimeError(
+            f"Output model bukan JSON valid. Awal output: {raw_text[:300]!r}"
+        ) from e
+
+    # Token usage (pakai getattr supaya aman kalau field berubah)
+    usage = getattr(response, "usage", None)
     token_usage = {
-        "prompt_tokens":     response.usage.prompt_tokens, # type: ignore
-        "completion_tokens": response.usage.completion_tokens, # type: ignore
-        "total_tokens":      response.usage.total_tokens, # type: ignore
-        "model":             model,
-        "source":            "llm",
+        "input_tokens": getattr(usage, "input_tokens", None),
+        "output_tokens": getattr(usage, "output_tokens", None),
+        "total_tokens": getattr(usage, "total_tokens", None),
+        "model": model,
+        "source": "llm",
     }
 
-    content = response.choices[0].message.content
-    if content is None:
-        raise ValueError("API response content is None")
-
-    return json.loads(content), token_usage
+    return mapping, token_usage
 
 
 # ─────────────────────────────────────────────────────────────

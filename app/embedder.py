@@ -100,6 +100,7 @@ class VectorIndexer:
             print(f"\n🧠 VectorIndexer: Menginisiasi Label (:{node_label})")
             
             # Step A: Vector index
+            self.drop_index(vec_idx_name)
             self._create_vector_index(node_label, vec_idx_name)
 
             # Step B: Fulltext index
