@@ -200,8 +200,7 @@ class VectorIndexer:
 
     def _embed_and_store(self, node_label: str, cfg: dict, batch_size: int) -> tuple[int, int]:
         """
-        Menggunakan elementId(n) (Standar Neo4j 5+) agar update vektor 100% presisi 
-        tanpa bergantung pada custom identifier pengguna.
+        Menggunakan elementId(n) dengan UNWIND untuk update batch secara masif.
         """
         with self.driver.session() as s:
             # Ambil elementId internal dan propertinya
@@ -221,26 +220,33 @@ class VectorIndexer:
             texts = [self._build_text(item["props"], cfg) for item in batch]
 
             try:
+                # 1. API Call ke OpenAI sudah di-batch (Cepat)
                 embeddings, batch_tokens = self._embed_batch(texts)
             except Exception as e:
-                print(f"  ⚠️  Batch gagal: {e}")
+                print(f"  ⚠️  Batch gagal di OpenAI: {e}")
                 continue
 
             total_tokens += batch_tokens
 
-            with self.driver.session() as s:
-                for item, emb in zip(batch, embeddings):
-                    try:
-                        # Update presisi tinggi menggunakan Internal Graph ID
-                        s.run(
-                            f"MATCH (n:{node_label}) WHERE elementId(n) = $eid "
-                            f"CALL db.create.setNodeVectorProperty(n, 'embedding', $emb)",  # type: ignore
-                            eid=item["eid"], emb=emb,
-                        )
-                    except Exception as e:
-                        print(f"  ⚠️  Gagal simpan embedding ID {item['eid']}: {e}")
+            # 2. Siapkan payload data untuk dikirim ke Neo4j sekaligus
+            batch_data = [
+                {"eid": item["eid"], "emb": emb} 
+                for item, emb in zip(batch, embeddings)
+            ]
 
-            total_stored += len(batch)
+            # 3. Gunakan UNWIND untuk memproses semua update dalam 1 Query (SANGAT CEPAT)
+            cypher = f"""
+                UNWIND $batch_data AS row
+                MATCH (n:{node_label}) WHERE elementId(n) = row.eid
+                CALL db.create.setNodeVectorProperty(n, 'embedding', row.emb)
+            """
+            
+            try:
+                with self.driver.session() as s:
+                    s.run(cypher, batch_data=batch_data) # type: ignore
+                total_stored += len(batch)
+            except Exception as e:
+                print(f"  ⚠️  Gagal simpan batch ke Neo4j: {e}")
 
         print(f"  ✅ Tersimpan: {total_stored} node | tokens: {total_tokens}")
         return total_stored, total_tokens

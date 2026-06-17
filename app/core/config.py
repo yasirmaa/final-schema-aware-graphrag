@@ -34,7 +34,7 @@ class Settings:
     NEO4J_DATABASE: str = os.environ.get("NEO4J_DATABASE", "rag2")
     # ── OpenAI ────────────────────────────────────────────────
     OPENAI_API_KEY: str | None = os.environ.get("OPENAI_API_KEY")
-    LLM_MODEL:     str        = "gpt-5-mini"
+    LLM_MODEL:     str        = "gpt-4o"
     EMBEDDING_MODEL:   str        = "text-embedding-3-large"
     EMBEDDING_DIMENSIONS: int      = 3072
 

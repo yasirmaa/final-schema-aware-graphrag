@@ -33,7 +33,7 @@ QUESTIONS = [
     # countries.json
     # "Apa ibu kota resmi dari negara Italia?",
     # "Mata uang apa yang digunakan oleh Bhutan, dan apa simbolnya?",
-    # "Negara apa saja yang berbatasan langsung dengan Laos?",
+    "Negara apa saja yang berbatasan langsung dengan Laos?",
     # "Berapa luas wilayah Australia dalam km²?",
     # "Berapa total populasi gabungan semua negara yang berada di region Oceania?",
     # "Negara mana yang memiliki luas wilayah terkecil dari seluruh data yang tersedia?",
@@ -64,7 +64,7 @@ QUESTIONS = [
     # "Artikel-artikel apa saja yang diterbitkan pada tahun 2017, dan dari kategori apa saja?",
     # "Berikan artikel yang membahas terkait donald trump",
     # "Apakah ada artikel yang membahas kemenangan Oscar Kobe Bryant yang terasa kontroversial?",
-    "Kalau aku pengen baca artikel kesehatan, tapi nyarinya yang terbitnya sebelum tahun 2013, di data itu ada nggak opsinya?",
+    # "Kalau aku pengen baca artikel kesehatan, tapi nyarinya yang terbitnya sebelum tahun 2013, di data itu ada nggak opsinya?",
 ]
 
 # ═══════════════════════════════════════════════════════════════

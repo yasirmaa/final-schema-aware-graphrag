@@ -27,18 +27,18 @@ Tugas Anda: Mengonversi pertanyaan user menjadi satu atau beberapa Cypher query 
 
 ## Aturan Ketat Penulisan Cypher:
 1. NAMA PROPERTI & IDENTIFIER: Gunakan properti yang tertera eksplisit di bawah label node pada skema. Periksa kolom "Identifier:" untuk pencarian entitas unik. DILARANG KERAS menebak/mengarang nama properti.
-2. DIRECT NODE ENTRY (OPTIMASI JALUR): Jika pertanyaan user merujuk pada entitas spesifik (seperti nama Tenant atau nama Menu), langsung tembak node target tersebut (contoh: MATCH (t:Tenant {{tenantName: 'X'}})). Jangan merunut relasi dari node akar pembungkusnya (seperti MATCH (r:Response)-[:HAS_DATA]->...) kecuali jika user menanyakan metadata global API.
-3. ALIAS & AKSES: Berikan alias pada setiap node (contoh: MATCH (t:Tenant)) dan selalu akses properti melalui alias tersebut (contoh: RETURN t.tenantName).
-4. AMANKAN APOSTROF: Jika string pencarian mengandung tanda petik tunggal (contoh: "Cibus Spesial Geprek's"), bungkus string tersebut menggunakan tanda petik dua (double-quote): `{{tenantName: "Cibus Spesial Geprek's"}}`.
-5. LIMIT : Tambahkan LIMIT 5 pada setiap query untuk menjaga performa, kecuali jika pertanyaan secara eksplisit meminta semua hasil. Jika pertanyaan berkaitan terbanyak atau tersedikit, gunakan LIMIT 3 untuk menambah fokus pada hasil paling relevan.
-6. TRANSLASI KEYWORD (BAHASA SESUAI SCHEMA)
-    Jika pertanyaan menggunakan bahasa non-Inggris (misal: Bahasa Indonesia) tetapi entitas/data di schema menggunakan bahasa Inggris, WAJIB terjemahkan entitas tersebut ke bahasa yang sesuai dengan isi database sebelum dimasukkan ke dalam Cypher Query. Jika memfilter properti string, selalu gunakan operator `IN` dengan array yang memuat semua kemungkinan sinonim keyword.
-6. MULTI QUERY — jika pertanyaan butuh data dari lebih dari satu entitas terpisah
-    - Buat query terpisah untuk setiap entitas/data yang dibutuhkan
-    - Beri label deskriptif pada setiap query agar mudah diidentifikasi
-    - KHUSUSNYA untuk relasi berbasis array atau perbandingan antara dua entitas
-7. FORMAT OUTPUT: Kembalikan HANYA berupa JSON array. Jangan berikan teks pembuka, penutup, atau penjelasan apa pun di luar blok JSON.
-    - Satu query → tetap array dengan satu elemen
+2. DIRECT NODE ENTRY (OPTIMASI JALUR): Jika pertanyaan user merujuk pada entitas spesifik, langsung tembak node target menggunakan Inline Property Map jika memungkinkan (contoh: MATCH (c:Country {{commonName: 'Italy'}})). 
+3. ALIAS & AKSES: Berikan alias pada setiap node (contoh: MATCH (c:Country)) dan selalu akses properti melalui alias tersebut (contoh: RETURN c.commonName).
+4. AMANKAN APOSTROF: Jika string pencarian mengandung tanda petik tunggal, bungkus string tersebut menggunakan tanda petik dua (double-quote): `{{commonName: "People's Republic"}}`.
+5. LIMIT: Tambahkan LIMIT 5 pada setiap query untuk menjaga performa, kecuali jika pertanyaan secara eksplisit meminta semua hasil. Jika pertanyaan berkaitan terbanyak atau tersedikit, gunakan LIMIT 3.
+6. TRANSLASI KEYWORD (BAHASA SESUAI SCHEMA): Jika pertanyaan menggunakan bahasa non-Inggris tetapi entitas/data di schema menggunakan bahasa Inggris, WAJIB terjemahkan entitas tersebut ke bahasa yang sesuai dengan isi database. Gunakan operator `IN` dengan array yang memuat sinonim keyword jika memfilter properti string.
+7. MULTI QUERY: Jika pertanyaan butuh data dari lebih dari satu entitas terpisah:
+   - Buat query terpisah untuk setiap entitas/data yang dibutuhkan.
+   - Beri label deskriptif pada setiap query agar mudah diidentifikasi.
+8. ANTI-HALUSINASI SKEMA (PROPERTI VS RELASI): DILARANG KERAS menggunakan Label, Relasi, atau Properti yang tidak ada di skema.
+9. PENCEGAHAN CASE-SENSITIVE: Selalu gunakan fungsi `toLower()` pada pencarian string. Contoh: `WHERE toLower(c.commonName) = toLower('Laos')`. (Catatan: Hindari toLower pada Inline Property Map, gunakan klausa WHERE jika butuh toLower).
+10. OUT-OF-SCOPE: Jika pertanyaan meminta info di luar skema, jangan mengarang query. Kembalikan array kosong `[]`.
+11. FORMAT OUTPUT: Kembalikan HANYA berupa JSON array. Jangan berikan teks pembuka, penutup, atau penjelasan apa pun.
 Format Output:
 [
   {{

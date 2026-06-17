@@ -1,0 +1,42 @@
+{
+  "dataset_id": "ca77fbe1",
+  "mode": "Hybrid RAG",
+  "upload_and_process": {},
+  "query_stats": {
+    "total": 1,
+    "succeeded": 1,
+    "failed": 0
+  },
+  "token_summary": {
+    "total_embedding_tokens": 13,
+    "total_prompt_tokens": 1371,
+    "total_completion_tokens": 70,
+    "total_tokens": 1454
+  },
+  "results": [
+    {
+      "question": "Negara apa saja yang berbatasan langsung dengan Laos?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "ca77fbe1",
+        "query": "Negara apa saja yang berbatasan langsung dengan Laos?",
+        "answer": "Negara-negara yang berbatasan langsung dengan Laos adalah Myanmar, Kamboja, China, Thailand, dan Vietnam.",
+        "cypher_query": "MATCH (c:Country {commonName: 'Laos'}) RETURN c.borders LIMIT 5",
+        "latency_ms": 3868.08,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 1371,
+          "completion_tokens": 70,
+          "embedding_tokens": 13,
+          "total_tokens": 1454,
+          "model": "gpt-4o"
+        },
+        "total_tokens": 1454,
+        "contexts": [
+          "{\"c.borders\": [\"MMR\", \"KHM\", \"CHN\", \"THA\", \"VNM\"]}"
+        ],
+        "timestamp": "2026-06-17T10:26:38.879780"
+      }
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "dataset_id": "ca77fbe1",
+  "mode": "Hybrid RAG",
+  "upload_and_process": {},
+  "query_stats": {
+    "total": 1,
+    "succeeded": 1,
+    "failed": 0
+  },
+  "token_summary": {
+    "total_embedding_tokens": 13,
+    "total_prompt_tokens": 1191,
+    "total_completion_tokens": 66,
+    "total_tokens": 1270
+  },
+  "results": [
+    {
+      "question": "Negara apa saja yang berbatasan langsung dengan Laos?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "ca77fbe1",
+        "query": "Negara apa saja yang berbatasan langsung dengan Laos?",
+        "answer": "Tidak ada data ditemukan untuk pertanyaan ini.",
+        "cypher_query": "MATCH (c:Country) WHERE c.borders IN ['Vietnam', 'Thailand', 'Myanmar', 'China', 'Cambodia'] RETURN c.commonName LIMIT 5",
+        "latency_ms": 3810.08,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 1191,
+          "completion_tokens": 66,
+          "embedding_tokens": 13,
+          "total_tokens": 1270,
+          "model": "gpt-4o-mini"
+        },
+        "total_tokens": 1270,
+        "contexts": [],
+        "timestamp": "2026-06-17T10:22:07.369174"
+      }
+    }
+  ]
+}
