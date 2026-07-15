@@ -1,0 +1,70 @@
+{
+  "dataset_id": "aafb9431",
+  "mode": "Hybrid RAG",
+  "upload_and_process": {
+    "dataset_id": "aafb9431",
+    "filename": "countries.json",
+    "file_size": 135074,
+    "records": 250,
+    "normalize": {
+      "status": "success",
+      "list_count": 1,
+      "total_records": 250,
+      "lists": {
+        "root_list": 250
+      },
+      "warnings": [],
+      "message": "1 entitas, total 250 records.",
+      "latency_ms": 46.16
+    },
+    "mapping": {
+      "status": "success",
+      "source": "llm",
+      "mode": "single-entity",
+      "main_node": "Country",
+      "related_nodes": 3,
+      "entities": [],
+      "cross_relations": 0,
+      "warnings": [
+        "⚠️  identifier_property 'commonName' tidak ditemukan di main_node.properties"
+      ],
+      "message": "Mapping [single-entity] dari sumber: llm.",
+      "mapping_tokens": 3663,
+      "latency_ms": 10104.86
+    },
+    "graph": {
+      "status": "success",
+      "rebuilt": true,
+      "total_nodes": 1231,
+      "total_relationships": 1348,
+      "message": "Graph: 1231 nodes, 1348 relationships.",
+      "latency_ms": 41904.61
+    },
+    "embed": {
+      "status": "success",
+      "node_label": "Country, Name, NativeName, Currency, Language",
+      "vec_index_name": "vec_country, vec_name, vec_nativename, vec_currency, vec_language",
+      "ft_index_name": "ft_country, ft_name, ft_nativename, ft_currency, ft_language",
+      "total_embedded": 1231,
+      "embedding_tokens": 29847,
+      "message": "1231 node (:Country, Name, NativeName, Currency, Language) di-embed. Vector: 'vec_country, vec_name, vec_nativename, vec_currency, vec_language', Fulltext: 'ft_country, ft_name, ft_nativename, ft_currency, ft_language'.",
+      "latency_ms": 44585.02
+    },
+    "status": "success",
+    "latency_ms": 96640.91,
+    "message": "Pipeline selesai. Dataset siap di-query via POST /query.",
+    "timestamp": "2026-07-15T06:29:42.533107"
+  },
+  "query_stats": {
+    "total": 0,
+    "succeeded": 0,
+    "failed": 0
+  },
+  "token_summary": {
+    "total_embedding_tokens": 0,
+    "total_prompt_tokens": 0,
+    "total_completion_tokens": 0,
+    "total_tokens": 0
+  },
+  "results": []
+}

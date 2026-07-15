@@ -137,7 +137,7 @@ class VectorIndexer:
                 }}
             }}
         """
-        with self.driver.session() as s:
+        with self.driver.session(database=settings.NEO4J_DATABASE) as s:
             s.run(cypher)  # type: ignore
         print(f"  ✅ Vector index '{index_name}' siap.")
 
@@ -160,7 +160,7 @@ class VectorIndexer:
             FOR (n:{node_label})
             ON EACH [{props_str}]
         """
-        with self.driver.session() as s:
+        with self.driver.session(database=settings.NEO4J_DATABASE) as s:
             s.run(cypher)  # type: ignore
         print(f"  ✅ Fulltext index '{index_name}' siap.")
 
@@ -202,7 +202,7 @@ class VectorIndexer:
         """
         Menggunakan elementId(n) dengan UNWIND untuk update batch secara masif.
         """
-        with self.driver.session() as s:
+        with self.driver.session(database=settings.NEO4J_DATABASE) as s:
             # Ambil elementId internal dan propertinya
             result = s.run(f"MATCH (n:{node_label}) RETURN elementId(n) AS eid, n")  # type: ignore
             nodes  = [{"eid": r["eid"], "props": dict(r["n"])} for r in result]
@@ -242,7 +242,7 @@ class VectorIndexer:
             """
             
             try:
-                with self.driver.session() as s:
+                with self.driver.session(database=settings.NEO4J_DATABASE) as s:
                     s.run(cypher, batch_data=batch_data) # type: ignore
                 total_stored += len(batch)
             except Exception as e:
@@ -253,6 +253,6 @@ class VectorIndexer:
 
     # ── Utilities ─────────────────────────────────────────────
     def drop_index(self, index_name: str) -> None:
-        with self.driver.session() as s:
+        with self.driver.session(database=settings.NEO4J_DATABASE) as s:
             s.run(f"DROP INDEX `{index_name}` IF EXISTS")  # type: ignore
         print(f"  🗑️  Index '{index_name}' dihapus.")

@@ -33,13 +33,13 @@ QUESTIONS = [
     # countries.json
     # "Apa ibu kota resmi dari negara Italia?",
     # "Mata uang apa yang digunakan oleh Bhutan, dan apa simbolnya?",
-    "Negara apa saja yang berbatasan langsung dengan Laos?",
+    # "Negara apa saja yang berbatasan langsung dengan Laos?",
     # "Berapa luas wilayah Australia dalam km²?",
     # "Berapa total populasi gabungan semua negara yang berada di region Oceania?",
     # "Negara mana yang memiliki luas wilayah terkecil dari seluruh data yang tersedia?",
     # "Negara mana dengan populasi terbesar di antara negara-negara dalam region Americas?",
-    # "Kira-kira kalau kita ngelihat luas wilayah sama total penduduknya, Jepang ini tergolong negara yang padat dan sumpek, atau malah kerasa luas dan sepi ya? Tolong analisis dong berdasarkan datanya.",
-    # "Jika saya ingin berwisata ke Italia dan ingin membayar menggunakan mata uang yang sama di negara tetangganya, negara mana saja yang bisa saya kunjungi tanpa perlu menukar uang?",
+    # "Jepang ini tergolong negara yang padat dan sumpek, atau malah kerasa luas dan sepi ya? Tolong analisis dong berdasarkan datanya.",
+    # "Apakah di Belanda bisa menggunakan mata uang Dollar untuk transaksi?",
     # "Jika dari Indonesia, lebih barat inggris atau italia? Tolong jelaskan dengan data yang ada.",
     
     # tenants.json
@@ -201,7 +201,7 @@ def run_queries(
             })
         except requests.HTTPError as e:
             failed += 1
-            print(f"❌ HTTP {e.response.status_code}: {e.response.text[:200]}")
+            print(f"❌ HTTP {e.response.status_code}: {e.response.text[:200]}") # type: ignore
             results.append({
                 "question": question,
                 "status": "error",

@@ -1,0 +1,322 @@
+{
+  "dataset_id": "d54a3e0a",
+  "mode": "Hybrid RAG",
+  "upload_and_process": {
+    "dataset_id": "d54a3e0a",
+    "filename": "news.json",
+    "file_size": 214942,
+    "records": 500,
+    "normalize": {
+      "status": "success",
+      "list_count": 1,
+      "total_records": 500,
+      "lists": {
+        "root_list": 500
+      },
+      "warnings": [],
+      "message": "1 entitas, total 500 records.",
+      "latency_ms": 38.15
+    },
+    "mapping": {
+      "status": "success",
+      "source": "llm",
+      "mode": "single-entity",
+      "main_node": "Article",
+      "related_nodes": 0,
+      "entities": [],
+      "cross_relations": 0,
+      "warnings": [],
+      "message": "Mapping [single-entity] dari sumber: llm.",
+      "mapping_tokens": 2634,
+      "latency_ms": 3893.45
+    },
+    "graph": {
+      "status": "success",
+      "rebuilt": true,
+      "total_nodes": 500,
+      "total_relationships": 0,
+      "message": "Graph: 500 nodes, 0 relationships.",
+      "latency_ms": 2500.44
+    },
+    "embed": {
+      "status": "success",
+      "node_label": "Article",
+      "vec_index_name": "vec_article",
+      "ft_index_name": "ft_article",
+      "total_embedded": 500,
+      "embedding_tokens": 55896,
+      "message": "500 node (:Article) di-embed. Vector: 'vec_article', Fulltext: 'ft_article'.",
+      "latency_ms": 17872.11
+    },
+    "status": "success",
+    "latency_ms": 24304.15,
+    "message": "Pipeline selesai. Dataset siap di-query via POST /query.",
+    "timestamp": "2026-06-22T01:48:05.224165"
+  },
+  "query_stats": {
+    "total": 10,
+    "succeeded": 10,
+    "failed": 0
+  },
+  "token_summary": {
+    "total_embedding_tokens": 210,
+    "total_prompt_tokens": 14869,
+    "total_completion_tokens": 1710,
+    "total_tokens": 16789
+  },
+  "results": [
+    {
+      "question": "Siapa penulis artikel dengan judul Stress Relief Tips From Around The World?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "d54a3e0a",
+        "query": "Siapa penulis artikel dengan judul Stress Relief Tips From Around The World?",
+        "answer": "Saya tidak menemukan informasi tersebut dalam data.",
+        "cypher_query": "MATCH (a:Article {headline: 'Stress Relief Tips From Around The World'}) RETURN a.authors LIMIT 5",
+        "latency_ms": 2691.29,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 1246,
+          "completion_tokens": 62,
+          "embedding_tokens": 16,
+          "total_tokens": 1324,
+          "model": "gpt-4o"
+        },
+        "total_tokens": 1324,
+        "contexts": [
+          "{\"a.authors\": \"\"}"
+        ],
+        "timestamp": "2026-06-22T01:48:14.059951"
+      }
+    },
+    {
+      "question": "Pada tanggal berapa artikel \"Candace Parker Reveals She's Married With A Baby On The Way\" dipublikasikan?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "d54a3e0a",
+        "query": "Pada tanggal berapa artikel \"Candace Parker Reveals She's Married With A Baby On The Way\" dipublikasikan?",
+        "answer": "Artikel \"Candace Parker Reveals She's Married With A Baby On The Way\" dipublikasikan pada tanggal 15 Desember 2021.",
+        "cypher_query": "MATCH (a:Article {headline: 'Candace Parker Reveals She\\'s Married With A Baby On The Way'}) RETURN a.date LIMIT 5",
+        "latency_ms": 3383.71,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 1272,
+          "completion_tokens": 86,
+          "embedding_tokens": 29,
+          "total_tokens": 1387,
+          "model": "gpt-4o"
+        },
+        "total_tokens": 1387,
+        "contexts": [
+          "{\"a.date\": \"2021-12-15\"}"
+        ],
+        "timestamp": "2026-06-22T01:48:19.477353"
+      }
+    },
+    {
+      "question": "Apa deskripsi singkat dari artikel \"Americans Don't Trust Iran To Stick To A Nuclear Deal\"?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "d54a3e0a",
+        "query": "Apa deskripsi singkat dari artikel \"Americans Don't Trust Iran To Stick To A Nuclear Deal\"?",
+        "answer": "Deskripsi singkat artikel tersebut adalah: Sebuah jajak pendapat dari Monmouth University yang dilakukan beberapa hari menjelang pengumuman perjanjian nuklir Iran pada hari Selasa menemukan bahwa.",
+        "cypher_query": "MATCH (a:Article {headline: 'Americans Don\\'t Trust Iran To Stick To A Nuclear Deal'}) RETURN a.shortDescription LIMIT 5",
+        "latency_ms": 3574.03,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 1279,
+          "completion_tokens": 97,
+          "embedding_tokens": 21,
+          "total_tokens": 1397,
+          "model": "gpt-4o"
+        },
+        "total_tokens": 1397,
+        "contexts": [
+          "{\"a.shortDescription\": \"A Monmouth University poll conducted in the days leading up to the Iran nuclear agreement announced Tuesday found that\"}"
+        ],
+        "timestamp": "2026-06-22T01:48:25.081519"
+      }
+    },
+    {
+      "question": "Artikel mana yang ditulis oleh Dominique Mosbergen dan masuk ke kategori apa?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "d54a3e0a",
+        "query": "Artikel mana yang ditulis oleh Dominique Mosbergen dan masuk ke kategori apa?",
+        "answer": "Artikel yang ditulis oleh Dominique Mosbergen adalah:\n1. \"As Scott Pruitt Denies Climate Science, Atmospheric CO2 Rises At A Record Rate\" di kategori POLITICS.\n2. \"Roy Moore Revives Anti-Gay Rhetoric In Deflecting Sexual Assault Allegations\" di kategori POLITICS.",
+        "cypher_query": "MATCH (a:Article) WHERE toLower(a.authors) = toLower('Dominique Mosbergen') RETURN a.headline, a.category LIMIT 5",
+        "latency_ms": 3219.91,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 1320,
+          "completion_tokens": 126,
+          "embedding_tokens": 20,
+          "total_tokens": 1466,
+          "model": "gpt-4o"
+        },
+        "total_tokens": 1466,
+        "contexts": [
+          "{\"a.headline\": \"As Scott Pruitt Denies Climate Science, Atmospheric CO2 Rises At A Record Rate\", \"a.category\": \"POLITICS\"}",
+          "{\"a.headline\": \"Roy Moore Revives Anti-Gay Rhetoric In Deflecting Sexual Assault Allegations\", \"a.category\": \"POLITICS\"}"
+        ],
+        "timestamp": "2026-06-22T01:48:30.355660"
+      }
+    },
+    {
+      "question": "Berapa jumlah artikel per kategori dalam dataset ini?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "d54a3e0a",
+        "query": "Berapa jumlah artikel per kategori dalam dataset ini?",
+        "answer": "Setiap kategori dalam dataset ini memiliki 100 artikel. Kategorinya adalah \"ENTERTAINMENT\", \"POLITICS\", \"STYLE & BEAUTY\", \"TRAVEL\", dan \"WELLNESS\".",
+        "cypher_query": "MATCH (a:Article) RETURN a.category AS category, COUNT(a) AS jumlah_artikel_per_kategori ORDER BY a.category",
+        "latency_ms": 4653.53,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 2844,
+          "completion_tokens": 144,
+          "embedding_tokens": 11,
+          "total_tokens": 2999,
+          "model": "gpt-4o"
+        },
+        "total_tokens": 2999,
+        "contexts": [
+          "{\"category\": \"ENTERTAINMENT\", \"jumlah_artikel_per_kategori\": 100}",
+          "{\"category\": \"POLITICS\", \"jumlah_artikel_per_kategori\": 100}",
+          "{\"category\": \"STYLE & BEAUTY\", \"jumlah_artikel_per_kategori\": 100}",
+          "{\"category\": \"TRAVEL\", \"jumlah_artikel_per_kategori\": 100}",
+          "{\"category\": \"WELLNESS\", \"jumlah_artikel_per_kategori\": 100}"
+        ],
+        "timestamp": "2026-06-22T01:48:37.045920"
+      }
+    },
+    {
+      "question": "Kategori apa yang paling banyak memiliki artikel tanpa nama penulis (authors kosong)?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "d54a3e0a",
+        "query": "Kategori apa yang paling banyak memiliki artikel tanpa nama penulis (authors kosong)?",
+        "answer": "Kategori yang paling banyak memiliki artikel tanpa nama penulis adalah \"STYLE & BEAUTY\" dengan 28 artikel.",
+        "cypher_query": "MATCH (a:Article) WHERE a.authors = '' RETURN a.category, COUNT(a) AS article_count ORDER BY article_count DESC LIMIT 5",
+        "latency_ms": 2878.36,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 1348,
+          "completion_tokens": 78,
+          "embedding_tokens": 19,
+          "total_tokens": 1445,
+          "model": "gpt-4o"
+        },
+        "total_tokens": 1445,
+        "contexts": [
+          "{\"a.category\": \"STYLE & BEAUTY\", \"article_count\": 28}",
+          "{\"a.category\": \"WELLNESS\", \"article_count\": 26}",
+          "{\"a.category\": \"TRAVEL\", \"article_count\": 12}",
+          "{\"a.category\": \"POLITICS\", \"article_count\": 7}",
+          "{\"a.category\": \"ENTERTAINMENT\", \"article_count\": 3}"
+        ],
+        "timestamp": "2026-06-22T01:48:41.961194"
+      }
+    },
+    {
+      "question": "Artikel-artikel apa saja yang diterbitkan pada tahun 2017, dan dari kategori apa saja?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "d54a3e0a",
+        "query": "Artikel-artikel apa saja yang diterbitkan pada tahun 2017, dan dari kategori apa saja?",
+        "answer": "Artikel-artikel yang diterbitkan pada tahun 2017 adalah:\n\n1. \"GOP's Health Care Bill Would Drive Up Unintended Pregnancies, Make Abortions Unaffordable\" - Kategori: POLITICS\n2. \"Electronics Ban Means Unfriendly Skies For Many Travelers\" - Kategori: POLITICS\n3. \"As Scott Pruitt Denies Climate Science, Atmospheric CO2 Rises At A Record Rate\" - Kategori: POLITICS\n4. \"A Band Called The Reagan Years Will Play Trump Inauguration To Celebrate 'Democratic Process'\" - Kategori: ENTERTAINMENT\n5. \"A Year Ago, Facebook Said It Was 'Crazy' That Fake News Could've Influenced The Election\" - Kategori: POLITICS",
+        "cypher_query": "MATCH (a:Article) WHERE a.date STARTS WITH '2017' RETURN a.headline, a.category LIMIT 5",
+        "latency_ms": 3962.85,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 1445,
+          "completion_tokens": 219,
+          "embedding_tokens": 24,
+          "total_tokens": 1688,
+          "model": "gpt-4o"
+        },
+        "total_tokens": 1688,
+        "contexts": [
+          "{\"a.headline\": \"GOP's Health Care Bill Would Drive Up Unintended Pregnancies, Make Abortions Unaffordable\", \"a.category\": \"POLITICS\"}",
+          "{\"a.headline\": \"Electronics Ban Means Unfriendly Skies For Many Travelers\", \"a.category\": \"POLITICS\"}",
+          "{\"a.headline\": \"As Scott Pruitt Denies Climate Science, Atmospheric CO2 Rises At A Record Rate\", \"a.category\": \"POLITICS\"}",
+          "{\"a.headline\": \"A Band Called The Reagan Years Will Play Trump Inauguration To Celebrate 'Democratic Process'\", \"a.category\": \"ENTERTAINMENT\"}",
+          "{\"a.headline\": \"A Year Ago, Facebook Said It Was 'Crazy' That Fake News Could've Influenced The Election\", \"a.category\": \"POLITICS\"}"
+        ],
+        "timestamp": "2026-06-22T01:48:47.955731"
+      }
+    },
+    {
+      "question": "Berikan artikel yang membahas terkait donald trump",
+      "status": "ok",
+      "response": {
+        "dataset_id": "d54a3e0a",
+        "query": "Berikan artikel yang membahas terkait donald trump",
+        "answer": "Berikut adalah beberapa artikel terkait Donald Trump:\n\n1. **\"Donald Trump And Rodrigo Duterte: A Not-So-Surprising Political Friendship\"**  \n   Penulis: The Conversation Global  \n   Tautan: [Baca artikel](https://www.huffingtonpost.com/entry/donald-trump-and-rodrigo-duterte-a-not-so-surprising_us_590d0c49e4b046ea176aeb56)  \n   Deskripsi: Hubungan politik persahabatan antara Donald Trump dan Rodrigo Duterte.  \n   Tanggal: 2017-05-05\n\n2. **\"Love Him or Hate Him: Entrepreneurs Can Learn 5 Things from Donald Trump's Presidential Campaign\"**  \n   Penulis: Loren Ridinger  \n   Tautan: [Baca artikel](https://www.huffingtonpost.com/entry/love-him-or-hate-him-entr_b_7991184.html)  \n   Deskripsi: Lima pelajaran tentang kewirausahaan dari kampanye presiden Donald Trump.  \n   Tanggal: 2015-08-15\n\n3. **\"What Would A Donald Trump Presidency Actually Look Like?\"**  \n   Penulis: Scott Conroy  \n   Tautan: [Baca artikel](https://www.huffingtonpost.com/entry/donald-trump-president_us_56d25c17e4b03260bf77208d)  \n   Deskripsi: Gambaran kepresidenan Donald Trump dan pendekatan otoritarian yang mungkin dihadirkan.  \n   Tanggal: 2016-02-28\n\n4. **\"Donald Trump Is Provoking The Latino Community. Will It Answer In November?\"**  \n   Penulis: Laura Barrón-López  \n   Tautan: [Baca artikel](https://www.huffingtonpost.com/entry/donald-trump-latinos-clinton_us_57a60533e4b03ba680128744)  \n   Deskripsi: Provokasi Donald Trump terhadap komunitas Latino dan respons yang diharapkan pada bulan November.  \n   Tanggal: 2016-08-07\n\n5. **\"Donald Trump Endures Most Painful Insult Yet On The Campaign Trail\"**  \n   Penulis: Mollie Reilly  \n   Tautan: [Baca artikel](https://www.huffingtonpost.com/entry/donald-trump-hecklers-boring_us_569457a0e4b09dbb4bac5f18)  \n   Deskripsi: Insiden di mana Donald Trump diejek sebagai membosankan oleh hecklers dalam kampanye.  \n   Tanggal: 2016-01-12\n\nAnda dapat mengunjungi tautan yang disediakan untuk membaca artikel lengkapnya.",
+        "cypher_query": "MATCH (a:Article) SEARCH a IN (VECTOR INDEX vec_article FOR $query_embedding LIMIT 20) WHERE toLower(a.authors) CONTAINS toLower('donald trump') OR toLower(a.shortDescription) CONTAINS toLower('donald trump') OR toLower(a.headline) CONTAINS toLower('donald trump') RETURN a.headline, a.authors, a.link, a.shortDescription, a.date LIMIT 5",
+        "latency_ms": 9541.86,
+        "search_mode": "vector",
+        "tokens": {
+          "prompt_tokens": 1938,
+          "completion_tokens": 695,
+          "embedding_tokens": 12,
+          "total_tokens": 2645,
+          "model": "gpt-4o"
+        },
+        "total_tokens": 2645,
+        "contexts": [
+          "{\"a.headline\": \"Donald Trump And Rodrigo Duterte: A Not-So-Surprising Political Friendship\", \"a.authors\": \"The Conversation Global, ContributorThe Conversation is a collaboration between editors and academ...\", \"a.link\": \"https://www.huffingtonpost.com/entry/donald-trump-and-rodrigo-duterte-a-not-so-surprising_us_590d0c49e4b046ea176aeb56\", \"a.shortDescription\": \"Mark R Thompson, City University of Hong Kong US President Donald Trump’s recent friendly phone conversation with Rodrigo\", \"a.date\": \"2017-05-05\"}",
+          "{\"a.headline\": \"Love Him or Hate Him: Entrepreneurs Can Learn 5 Things from Donald Trump's Presidential Campaign\", \"a.authors\": \"Loren Ridinger, ContributorSenior Vice President, Marketamerica.com and SHOP.COM\", \"a.link\": \"https://www.huffingtonpost.com/entry/love-him-or-hate-him-entr_b_7991184.html\", \"a.shortDescription\": \"Entrepreneurs who are just starting out should pay close attention to the way Trump is running his Presidential campaign. You don't have to agree with his politics or his blunt delivery. Whether you love him or hate him, Trump's campaign showcases five traits of entrepreneurship at its best.\", \"a.date\": \"2015-08-15\"}",
+          "{\"a.headline\": \"What Would A Donald Trump Presidency Actually Look Like?\", \"a.authors\": \"Scott Conroy\", \"a.link\": \"https://www.huffingtonpost.com/entry/donald-trump-president_us_56d25c17e4b03260bf77208d\", \"a.shortDescription\": \"He's been evasive on policy details but clear about the authoritarian approach he'd bring to the White House.\", \"a.date\": \"2016-02-28\"}",
+          "{\"a.headline\": \"Donald Trump Is Provoking The Latino Community. Will It Answer In November?\", \"a.authors\": \"Laura Barrón-López\", \"a.link\": \"https://www.huffingtonpost.com/entry/donald-trump-latinos-clinton_us_57a60533e4b03ba680128744\", \"a.shortDescription\": \"“We need to show everyone in this country that once and for all, this is not how we’re going to be treated.\\\"\", \"a.date\": \"2016-08-07\"}",
+          "{\"a.headline\": \"Donald Trump Endures Most Painful Insult Yet On The Campaign Trail\", \"a.authors\": \"Mollie Reilly\", \"a.link\": \"https://www.huffingtonpost.com/entry/donald-trump-hecklers-boring_us_569457a0e4b09dbb4bac5f18\", \"a.shortDescription\": \"Hecklers called him boring.\", \"a.date\": \"2016-01-12\"}"
+        ],
+        "timestamp": "2026-06-22T01:48:59.540365"
+      }
+    },
+    {
+      "question": "Apakah ada artikel yang membahas kemenangan Oscar Kobe Bryant yang terasa kontroversial?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "d54a3e0a",
+        "query": "Apakah ada artikel yang membahas kemenangan Oscar Kobe Bryant yang terasa kontroversial?",
+        "answer": "Tidak ada data ditemukan untuk pertanyaan ini.",
+        "cypher_query": "MATCH (a:Article) SEARCH a IN (VECTOR INDEX vec_article FOR $query_embedding LIMIT 20) WHERE toLower(a.headline) CONTAINS 'kobe bryant' AND toLower(a.shortDescription) CONTAINS 'oscar' AND toLower(a.shortDescription) CONTAINS 'controversy' RETURN a.headline, a.authors, a.link LIMIT 5",
+        "latency_ms": 3213.47,
+        "search_mode": "vector",
+        "tokens": {
+          "prompt_tokens": 1081,
+          "completion_tokens": 112,
+          "embedding_tokens": 20,
+          "total_tokens": 1213,
+          "model": "gpt-4o"
+        },
+        "total_tokens": 1213,
+        "contexts": [],
+        "timestamp": "2026-06-22T01:49:04.798077"
+      }
+    },
+    {
+      "question": "Kalau aku pengen baca artikel kesehatan, tapi nyarinya yang terbitnya sebelum tahun 2013, di data itu ada nggak opsinya?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "d54a3e0a",
+        "query": "Kalau aku pengen baca artikel kesehatan, tapi nyarinya yang terbitnya sebelum tahun 2013, di data itu ada nggak opsinya?",
+        "answer": "Tidak ada data ditemukan untuk pertanyaan ini.",
+        "cypher_query": "MATCH (a:Article) SEARCH a IN (VECTOR INDEX vec_article FOR $query_embedding LIMIT 20) WHERE toLower(a.category) IN ['health'] AND a.date < '2013-01-01' RETURN a.headline, a.date, a.authors, a.shortDescription, a.link LIMIT 5",
+        "latency_ms": 2771.17,
+        "search_mode": "vector",
+        "tokens": {
+          "prompt_tokens": 1096,
+          "completion_tokens": 91,
+          "embedding_tokens": 38,
+          "total_tokens": 1225,
+          "model": "gpt-4o"
+        },
+        "total_tokens": 1225,
+        "contexts": [],
+        "timestamp": "2026-06-22T01:49:09.604294"
+      }
+    }
+  ]
+}

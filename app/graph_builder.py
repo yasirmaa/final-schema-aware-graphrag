@@ -10,6 +10,7 @@ Perubahan dari v4:
 
 import os
 from neo4j import GraphDatabase
+from app.core.config import settings
 
 
 # ─────────────────────────────────────────────────────────────
@@ -68,7 +69,7 @@ class GraphBuilder:
         self.driver.close()
 
     def clear_graph(self):
-        with self.driver.session() as s:
+        with self.driver.session(database=settings.NEO4J_DATABASE) as s:
             s.run("MATCH (n) DETACH DELETE n")
         print("🗑️  Graph dikosongkan.")
 
@@ -110,7 +111,7 @@ class GraphBuilder:
         ok, err = 0, 0
         for i, record in enumerate(records):
             try:
-                with self.driver.session() as s:
+                with self.driver.session(database=settings.NEO4J_DATABASE) as s:
                     s.execute_write(self._write_record, record, main_cfg, rel_cfgs)
                 ok += 1
             except Exception as e:
@@ -123,7 +124,7 @@ class GraphBuilder:
             print("🔗 Membuat reference relations...")
             for record in records:
                 try:
-                    with self.driver.session() as s:
+                    with self.driver.session(database=settings.NEO4J_DATABASE) as s:
                         s.execute_write(self._write_reference, record, main_cfg, ref_cfgs)
                 except Exception as e:
                     print(f"  ⚠️  Ref error: {e}")
@@ -149,7 +150,7 @@ class GraphBuilder:
             ok, err = 0, 0
             for i, record in enumerate(records):
                 try:
-                    with self.driver.session() as s:
+                    with self.driver.session(database=settings.NEO4J_DATABASE) as s:
                         s.execute_write(self._write_record, record, main_cfg, rel_cfgs)
                     ok += 1
                 except Exception as e:
@@ -160,7 +161,7 @@ class GraphBuilder:
             if ref_cfgs:
                 for record in records:
                     try:
-                        with self.driver.session() as s:
+                        with self.driver.session(database=settings.NEO4J_DATABASE) as s:
                             s.execute_write(self._write_reference, record, main_cfg, ref_cfgs)
                     except Exception as e:
                         print(f"  ⚠️  Ref error: {e}")
@@ -172,7 +173,7 @@ class GraphBuilder:
                 records = normalized_root.get(cr["from_source"], [])
                 for record in records:
                     try:
-                        with self.driver.session() as s:
+                        with self.driver.session(database=settings.NEO4J_DATABASE) as s:
                             s.execute_write(self._write_cross_relation, record, cr)
                     except Exception as e:
                         print(f"  ⚠️  Cross-relation error: {e}")
@@ -427,7 +428,7 @@ class GraphBuilder:
     # ── Summary ───────────────────────────────────────────────
 
     def _print_summary(self):
-        with self.driver.session() as s:
+        with self.driver.session(database=settings.NEO4J_DATABASE) as s:
             nodes = list(s.run(
                 "MATCH (n) RETURN labels(n)[0] AS label, count(n) AS total "
                 "ORDER BY total DESC"

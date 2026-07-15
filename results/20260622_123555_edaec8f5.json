@@ -1,0 +1,322 @@
+{
+  "dataset_id": "edaec8f5",
+  "mode": "Hybrid RAG",
+  "upload_and_process": {
+    "dataset_id": "edaec8f5",
+    "filename": "countries.json",
+    "file_size": 135074,
+    "records": 250,
+    "normalize": {
+      "status": "success",
+      "list_count": 1,
+      "total_records": 250,
+      "lists": {
+        "root_list": 250
+      },
+      "warnings": [],
+      "message": "1 entitas, total 250 records.",
+      "latency_ms": 63.73
+    },
+    "mapping": {
+      "status": "success",
+      "source": "llm",
+      "mode": "single-entity",
+      "main_node": "Country",
+      "related_nodes": 3,
+      "entities": [],
+      "cross_relations": 0,
+      "warnings": [
+        "⚠️  identifier_property 'commonName' tidak ditemukan di main_node.properties"
+      ],
+      "message": "Mapping [single-entity] dari sumber: llm.",
+      "mapping_tokens": 3667,
+      "latency_ms": 7603.36
+    },
+    "graph": {
+      "status": "success",
+      "rebuilt": true,
+      "total_nodes": 1231,
+      "total_relationships": 1348,
+      "message": "Graph: 1231 nodes, 1348 relationships.",
+      "latency_ms": 33836.42
+    },
+    "embed": {
+      "status": "success",
+      "node_label": "Country, Name, NativeName, Currency, Language",
+      "vec_index_name": "vec_country, vec_name, vec_nativename, vec_currency, vec_language",
+      "ft_index_name": "ft_country, ft_name, ft_nativename, ft_currency, ft_language",
+      "total_embedded": 1231,
+      "embedding_tokens": 29847,
+      "message": "1231 node (:Country, Name, NativeName, Currency, Language) di-embed. Vector: 'vec_country, vec_name, vec_nativename, vec_currency, vec_language', Fulltext: 'ft_country, ft_name, ft_nativename, ft_currency, ft_language'.",
+      "latency_ms": 44116.32
+    },
+    "status": "success",
+    "latency_ms": 85619.82,
+    "message": "Pipeline selesai. Dataset siap di-query via POST /query.",
+    "timestamp": "2026-06-22T12:35:01.744999"
+  },
+  "query_stats": {
+    "total": 10,
+    "succeeded": 10,
+    "failed": 0
+  },
+  "token_summary": {
+    "total_embedding_tokens": 194,
+    "total_prompt_tokens": 14838,
+    "total_completion_tokens": 927,
+    "total_tokens": 15959
+  },
+  "results": [
+    {
+      "question": "Apa ibu kota resmi dari negara Italia?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "edaec8f5",
+        "query": "Apa ibu kota resmi dari negara Italia?",
+        "answer": "Ibu kota resmi negara Italia adalah Roma.",
+        "cypher_query": "MATCH (c:Country {commonName: 'Italy'}) RETURN c.capital LIMIT 5",
+        "latency_ms": 2839.03,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 1422,
+          "completion_tokens": 55,
+          "embedding_tokens": 13,
+          "total_tokens": 1490,
+          "model": "gpt-4o"
+        },
+        "total_tokens": 1490,
+        "contexts": [
+          "{\"c.capital\": [\"Rome\"]}"
+        ],
+        "timestamp": "2026-06-22T12:35:10.744953"
+      }
+    },
+    {
+      "question": "Mata uang apa yang digunakan oleh Bhutan, dan apa simbolnya?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "edaec8f5",
+        "query": "Mata uang apa yang digunakan oleh Bhutan, dan apa simbolnya?",
+        "answer": "Mata uang yang digunakan oleh Bhutan adalah \"Bhutanese ngultrum\" dengan simbol \"Nu.\". Selain itu, \"Indian rupee\" juga digunakan dengan simbol \"₹\".",
+        "cypher_query": "MATCH (c:Country {commonName: 'Bhutan'})-[:HAS_CURRENCY]->(currency:Currency) RETURN currency.name, currency.symbol LIMIT 5",
+        "latency_ms": 3152.95,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 1477,
+          "completion_tokens": 96,
+          "embedding_tokens": 18,
+          "total_tokens": 1591,
+          "model": "gpt-4o"
+        },
+        "total_tokens": 1591,
+        "contexts": [
+          "{\"currency.name\": \"Bhutanese ngultrum\", \"currency.symbol\": \"Nu.\"}",
+          "{\"currency.name\": \"Indian rupee\", \"currency.symbol\": \"₹\"}"
+        ],
+        "timestamp": "2026-06-22T12:35:15.961613"
+      }
+    },
+    {
+      "question": "Negara apa saja yang berbatasan langsung dengan Laos?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "edaec8f5",
+        "query": "Negara apa saja yang berbatasan langsung dengan Laos?",
+        "answer": "Negara-negara yang berbatasan langsung dengan Laos adalah: Myanmar, Kamboja, China, Thailand, dan Vietnam.",
+        "cypher_query": "MATCH (c:Country {commonName: 'Laos'}) RETURN c.borders LIMIT 5 | MATCH (c:Country)-[:HAS_NAME]->(n:Name) WHERE c.commonName IN ['Vietnam', 'Cambodia', 'Thailand', 'Myanmar', 'China'] RETURN n.common LIMIT 5",
+        "latency_ms": 3742.05,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 1572,
+          "completion_tokens": 134,
+          "embedding_tokens": 13,
+          "total_tokens": 1719,
+          "model": "gpt-4o"
+        },
+        "total_tokens": 1719,
+        "contexts": [
+          "{\"c.borders\": [\"MMR\", \"KHM\", \"CHN\", \"THA\", \"VNM\"]}",
+          "{\"n.common\": \"China\"}",
+          "{\"n.common\": \"Myanmar\"}",
+          "{\"n.common\": \"Vietnam\"}",
+          "{\"n.common\": \"Thailand\"}",
+          "{\"n.common\": \"Cambodia\"}"
+        ],
+        "timestamp": "2026-06-22T12:35:21.752322"
+      }
+    },
+    {
+      "question": "Berapa luas wilayah Australia dalam km²?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "edaec8f5",
+        "query": "Berapa luas wilayah Australia dalam km²?",
+        "answer": "Luas wilayah Australia adalah 7,692,024 km².",
+        "cypher_query": "MATCH (c:Country {commonName: 'Australia'}) RETURN c.area AS luas_wilayah LIMIT 5",
+        "latency_ms": 2390.27,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 1429,
+          "completion_tokens": 64,
+          "embedding_tokens": 11,
+          "total_tokens": 1504,
+          "model": "gpt-4o"
+        },
+        "total_tokens": 1504,
+        "contexts": [
+          "{\"luas_wilayah\": 7692024.0}"
+        ],
+        "timestamp": "2026-06-22T12:35:26.183943"
+      }
+    },
+    {
+      "question": "Berapa total populasi gabungan semua negara yang berada di region Oceania?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "edaec8f5",
+        "query": "Berapa total populasi gabungan semua negara yang berada di region Oceania?",
+        "answer": "Total populasi gabungan semua negara yang berada di region Oceania adalah 48,059,678.",
+        "cypher_query": "MATCH (c:Country) WHERE toLower(c.region) = toLower('Oceania') RETURN SUM(c.population) AS totalPopulation LIMIT 5",
+        "latency_ms": 2846.93,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 1444,
+          "completion_tokens": 76,
+          "embedding_tokens": 19,
+          "total_tokens": 1539,
+          "model": "gpt-4o"
+        },
+        "total_tokens": 1539,
+        "contexts": [
+          "{\"totalPopulation\": 48059678}"
+        ],
+        "timestamp": "2026-06-22T12:35:31.086230"
+      }
+    },
+    {
+      "question": "Negara mana yang memiliki luas wilayah terkecil dari seluruh data yang tersedia?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "edaec8f5",
+        "query": "Negara mana yang memiliki luas wilayah terkecil dari seluruh data yang tersedia?",
+        "answer": "Negara yang memiliki luas wilayah terkecil dari seluruh data yang tersedia adalah Vatican City dengan luas 0,49 km².",
+        "cypher_query": "MATCH (c:Country) RETURN c.commonName, c.area ORDER BY c.area ASC LIMIT 1",
+        "latency_ms": 2578.69,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 1443,
+          "completion_tokens": 70,
+          "embedding_tokens": 21,
+          "total_tokens": 1534,
+          "model": "gpt-4o"
+        },
+        "total_tokens": 1534,
+        "contexts": [
+          "{\"c.commonName\": \"Vatican City\", \"c.area\": 0.49}"
+        ],
+        "timestamp": "2026-06-22T12:35:35.713733"
+      }
+    },
+    {
+      "question": "Negara mana dengan populasi terbesar di antara negara-negara dalam region Americas?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "edaec8f5",
+        "query": "Negara mana dengan populasi terbesar di antara negara-negara dalam region Americas?",
+        "answer": "Negara dengan populasi terbesar di antara negara-negara dalam region Americas adalah United States dengan populasi 340,110,988.",
+        "cypher_query": "MATCH (c:Country) WHERE toLower(c.region) = toLower('Americas') RETURN c.commonName, c.population ORDER BY c.population DESC LIMIT 5",
+        "latency_ms": 2160.79,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 1552,
+          "completion_tokens": 88,
+          "embedding_tokens": 21,
+          "total_tokens": 1661,
+          "model": "gpt-4o"
+        },
+        "total_tokens": 1661,
+        "contexts": [
+          "{\"c.commonName\": \"United States\", \"c.population\": 340110988}",
+          "{\"c.commonName\": \"Brazil\", \"c.population\": 213421037}",
+          "{\"c.commonName\": \"Mexico\", \"c.population\": 130575786}",
+          "{\"c.commonName\": \"Colombia\", \"c.population\": 53057212}",
+          "{\"c.commonName\": \"Argentina\", \"c.population\": 46735004}"
+        ],
+        "timestamp": "2026-06-22T12:35:39.919676"
+      }
+    },
+    {
+      "question": "Jepang ini tergolong negara yang padat dan sumpek, atau malah kerasa luas dan sepi ya? Tolong analisis dong berdasarkan datanya.",
+      "status": "ok",
+      "response": {
+        "dataset_id": "edaec8f5",
+        "query": "Jepang ini tergolong negara yang padat dan sumpek, atau malah kerasa luas dan sepi ya? Tolong analisis dong berdasarkan datanya.",
+        "answer": "Jepang memiliki kepadatan penduduk sekitar 326 orang per kilometer persegi. Ini tergolong cukup padat, menunjukkan bahwa Jepang mungkin terasa lebih sumpek daripada luas dan sepi.",
+        "cypher_query": "MATCH (c:Country {commonName: 'Japan'}) RETURN c.commonName, c.population, c.area, toFloat(c.population) / c.area AS density LIMIT 5",
+        "latency_ms": 2637.21,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 1512,
+          "completion_tokens": 97,
+          "embedding_tokens": 40,
+          "total_tokens": 1649,
+          "model": "gpt-4o"
+        },
+        "total_tokens": 1649,
+        "contexts": [
+          "{\"c.commonName\": \"Japan\", \"c.population\": 123210000, \"c.area\": 377930.0, \"density\": 326.01275368454475}"
+        ],
+        "timestamp": "2026-06-22T12:35:44.596802"
+      }
+    },
+    {
+      "question": "Apakah di Belanda bisa menggunakan mata uang Dollar untuk transaksi?",
+      "status": "ok",
+      "response": {
+        "dataset_id": "edaec8f5",
+        "query": "Apakah di Belanda bisa menggunakan mata uang Dollar untuk transaksi?",
+        "answer": "Saya tidak menemukan informasi tersebut dalam data. Namun, berdasarkan data yang ada, mata uang resmi di Belanda adalah Euro (€).",
+        "cypher_query": "MATCH (c:Country {commonName: 'Netherlands'})-[:HAS_CURRENCY]->(currency:Currency) RETURN currency.name AS currencyName, currency.symbol AS currencySymbol LIMIT 5",
+        "latency_ms": 2915.25,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 1453,
+          "completion_tokens": 89,
+          "embedding_tokens": 15,
+          "total_tokens": 1557,
+          "model": "gpt-4o"
+        },
+        "total_tokens": 1557,
+        "contexts": [
+          "{\"currencyName\": \"Euro\", \"currencySymbol\": \"€\"}"
+        ],
+        "timestamp": "2026-06-22T12:35:49.566916"
+      }
+    },
+    {
+      "question": "Jika dari Indonesia, lebih barat inggris atau italia? Tolong jelaskan dengan data yang ada.",
+      "status": "ok",
+      "response": {
+        "dataset_id": "edaec8f5",
+        "query": "Jika dari Indonesia, lebih barat inggris atau italia? Tolong jelaskan dengan data yang ada.",
+        "answer": "Berdasarkan data yang ada, Inggris (United Kingdom) berada pada bujur -2.0, sementara Italia berada pada bujur 12.83333333. Oleh karena itu, Inggris lebih barat dibandingkan Italia jika dilihat dari posisi longitude-nya.",
+        "cypher_query": "MATCH (c:Country {commonName: 'United Kingdom'}) RETURN c.commonName AS country, c.latlng[1] AS longitude LIMIT 5 | MATCH (c:Country {commonName: 'Italy'}) RETURN c.commonName AS country, c.latlng[1] AS longitude LIMIT 5",
+        "latency_ms": 3520.5,
+        "search_mode": "structural",
+        "tokens": {
+          "prompt_tokens": 1534,
+          "completion_tokens": 158,
+          "embedding_tokens": 23,
+          "total_tokens": 1715,
+          "model": "gpt-4o"
+        },
+        "total_tokens": 1715,
+        "contexts": [
+          "{\"country\": \"United Kingdom\", \"longitude\": -2.0}",
+          "{\"country\": \"Italy\", \"longitude\": 12.83333333}"
+        ],
+        "timestamp": "2026-06-22T12:35:55.122170"
+      }
+    }
+  ]
+}

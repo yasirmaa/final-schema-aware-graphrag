@@ -1,0 +1,302 @@
+[
+  {
+    "id": "countries-001",
+    "dataset": "countries",
+    "query": "Apa ibu kota resmi dari negara Italia?",
+    "answer": "Ibu kota resmi dari negara Italia adalah Roma.",
+    "latency_ms": 2148.98,
+    "total_tokens": 2110,
+    "embedding_tokens": 13,
+    "completion_tokens": 55
+  },
+  {
+    "id": "countries-002",
+    "dataset": "countries",
+    "query": "Mata uang apa yang digunakan oleh Bhutan, dan apa simbolnya?",
+    "answer": "Mata uang yang digunakan oleh Bhutan adalah Bhutanese ngultrum dengan simbol \"Nu.\" dan Indian rupee dengan simbol \"₹\".",
+    "latency_ms": 3287.73,
+    "total_tokens": 2207,
+    "embedding_tokens": 18,
+    "completion_tokens": 88
+  },
+  {
+    "id": "countries-003",
+    "dataset": "countries",
+    "query": "Negara apa saja yang berbatasan langsung dengan Laos?",
+    "answer": "Negara yang berbatasan langsung dengan Laos adalah Myanmar (MMR), Kamboja (KHM), Cina (CHN), Thailand (THA), dan Vietnam (VNM).",
+    "latency_ms": 3692.6,
+    "total_tokens": 2181,
+    "embedding_tokens": 13,
+    "completion_tokens": 86
+  },
+  {
+    "id": "countries-004",
+    "dataset": "countries",
+    "query": "Berapa luas wilayah Australia dalam km²?",
+    "answer": "Luas wilayah Australia adalah 7.692.024 km².",
+    "latency_ms": 2551.21,
+    "total_tokens": 2114,
+    "embedding_tokens": 11,
+    "completion_tokens": 60
+  },
+  {
+    "id": "countries-005",
+    "dataset": "countries",
+    "query": "Berapa total populasi gabungan semua negara yang berada di region Oceania?",
+    "answer": "Total populasi gabungan semua negara yang berada di region Oceania adalah 48.059.678.",
+    "latency_ms": 2177.71,
+    "total_tokens": 2156,
+    "embedding_tokens": 19,
+    "completion_tokens": 74
+  },
+  {
+    "id": "countries-006",
+    "dataset": "countries",
+    "query": "Negara mana yang memiliki luas wilayah terkecil dari seluruh data yang tersedia?",
+    "answer": "Negara yang memiliki luas wilayah terkecil adalah Vatican City dengan luas 0.49 km².",
+    "latency_ms": 2144.05,
+    "total_tokens": 2261,
+    "embedding_tokens": 21,
+    "completion_tokens": 70
+  },
+  {
+    "id": "countries-007",
+    "dataset": "countries",
+    "query": "Negara mana dengan populasi terbesar di antara negara-negara dalam region Americas?",
+    "answer": "Negara dengan populasi terbesar di antara negara-negara dalam region Americas adalah United States dengan populasi 340.110.988.",
+    "latency_ms": 2404.16,
+    "total_tokens": 2192,
+    "embedding_tokens": 21,
+    "completion_tokens": 90
+  },
+  {
+    "id": "countries-008",
+    "dataset": "countries",
+    "query": "Kira-kira kalau kita ngelihat luas wilayah sama total penduduknya, Jepang ini tergolong negara yang padat dan sumpek, atau malah kerasa luas dan sepi ya? Tolong analisis dong berdasarkan datanya.",
+    "answer": "Luas wilayah Jepang adalah 377.930 km² dengan total penduduk sebanyak 123.210.000. Dengan jumlah penduduk yang tinggi dibandingkan luas wilayahnya, Jepang tergolong negara yang padat.",
+    "latency_ms": 4086.25,
+    "total_tokens": 2279,
+    "embedding_tokens": 61,
+    "completion_tokens": 88
+  },
+  {
+    "id": "countries-009",
+    "dataset": "countries",
+    "query": "Jika saya ingin berwisata ke Italia dan ingin membayar menggunakan mata uang yang sama di negara tetangganya, negara mana saja yang bisa saya kunjungi tanpa perlu menukar uang?",
+    "answer": "Negara tetangga Italia yang menggunakan mata uang yang sama (EUR) dan bisa Anda kunjungi tanpa perlu menukar uang adalah Slovenia, Austria, dan Prancis.",
+    "latency_ms": 3841.34,
+    "total_tokens": 2574,
+    "embedding_tokens": 46,
+    "completion_tokens": 211
+  },
+  {
+    "id": "countries-010",
+    "dataset": "countries",
+    "query": "Jika dari Indonesia, lebih barat inggris atau italia? Tolong jelaskan dengan data yang ada.",
+    "answer": "Dari data yang ada, koordinat Inggris adalah 54.0° N, -2.0° E dan koordinat Italia adalah 42.8333° N, 12.8333° E. \n\nKarena Indonesia terletak di sekitar 6° S, 106° E, maka Inggris (yang memiliki koordinat lebih barat dengan -2.0° E) lebih barat dibandingkan Italia (12.8333° E). \n\nJadi, Inggris lebih barat daripada Italia.",
+    "latency_ms": 3768.36,
+    "total_tokens": 2392,
+    "embedding_tokens": 23,
+    "completion_tokens": 198
+  },
+  {
+    "id": "tenants-001",
+    "dataset": "tenants",
+    "query": "Di kavling berapakah tenant Cibus Spesial Geprek berada?",
+    "answer": "Tenant Cibus Spesial Geprek berada di kavling 14.",
+    "latency_ms": 2077.51,
+    "total_tokens": 2344,
+    "embedding_tokens": 19,
+    "completion_tokens": 74
+  },
+  {
+    "id": "tenants-002",
+    "dataset": "tenants",
+    "query": "Jam berapa tenant FoodLab Drink mulai buka dan tutup?",
+    "answer": "Tenant FoodLab Drink mulai buka pada pukul 09:00 dan tutup pada pukul 21:00.",
+    "latency_ms": 2266.11,
+    "total_tokens": 2357,
+    "embedding_tokens": 15,
+    "completion_tokens": 80
+  },
+  {
+    "id": "tenants-003",
+    "dataset": "tenants",
+    "query": "Berapa harga menu NASI AYAM GEPREK MOZARELLA di Cibus Spesial Geprek?",
+    "answer": "Harga menu NASI AYAM GEPREK MOZARELLA di Cibus Spesial Geprek adalah Rp16.000.",
+    "latency_ms": 3141.05,
+    "total_tokens": 2429,
+    "embedding_tokens": 27,
+    "completion_tokens": 110
+  },
+  {
+    "id": "tenants-004",
+    "dataset": "tenants",
+    "query": "Siapa nama pemilik dari tenant Siomay In'am dan berapa nomor teleponnya?",
+    "answer": "Nama pemilik dari tenant Siomay In'am adalah Inam Siomay dan nomor teleponnya adalah 0881036378877.",
+    "latency_ms": 3516.3,
+    "total_tokens": 5393,
+    "embedding_tokens": 21,
+    "completion_tokens": 166
+  },
+  {
+    "id": "tenants-005",
+    "dataset": "tenants",
+    "query": "Berapa total jumlah transaksi berhasil dari semua tenant yang terdaftar dalam data?",
+    "answer": "Total jumlah transaksi berhasil dari semua tenant yang terdaftar adalah 4.979.",
+    "latency_ms": 2603.06,
+    "total_tokens": 2326,
+    "embedding_tokens": 17,
+    "completion_tokens": 66
+  },
+  {
+    "id": "tenants-006",
+    "dataset": "tenants",
+    "query": "Tenant mana yang memiliki jumlah item menu paling banyak?",
+    "answer": "Tenant yang memiliki jumlah item menu paling banyak adalah \"FoodLab Drink\" dengan 75 item menu.",
+    "latency_ms": 2908.19,
+    "total_tokens": 2465,
+    "embedding_tokens": 11,
+    "completion_tokens": 87
+  },
+  {
+    "id": "tenants-007",
+    "dataset": "tenants",
+    "query": "Berapa rata-rata harga seluruh menu yang tersedia di tenant Cibus Spesial Geprek?",
+    "answer": "Rata-rata harga seluruh menu yang tersedia di tenant Cibus Spesial Geprek adalah 14.333,33.",
+    "latency_ms": 2267.07,
+    "total_tokens": 2420,
+    "embedding_tokens": 25,
+    "completion_tokens": 108
+  },
+  {
+    "id": "tenants-008",
+    "dataset": "tenants",
+    "query": "Apakah tenant Cibus Spesial Geprek masih bisa melayani pembelian jika saya datang pada pukul 7 malam?",
+    "answer": "Cibus Spesial Geprek tutup pada pukul 19:30, jadi tidak bisa melayani pembelian jika Anda datang pada pukul 7 malam.",
+    "latency_ms": 2321.87,
+    "total_tokens": 2417,
+    "embedding_tokens": 31,
+    "completion_tokens": 94
+  },
+  {
+    "id": "tenants-009",
+    "dataset": "tenants",
+    "query": "Apa menu paling lengkap yang dijual Jagir Catering?",
+    "answer": "Menu paling lengkap yang dijual oleh Jagir Catering adalah \"Paket E\". Berikut adalah detailnya:\n\n- **Nama**: Paket E\n- **Deskripsi**: Nasi, gudeg, krecek, ayam opor/ayam goreng baput, tahu bacem, telur, sambal matah/sambal bawang/double sambal\n- **Harga**: 15.000\n- **Gambar**: ![Link Gambar](https://foodlabpens.com/storage/images/5KyOQsbP4Hk2g578Z6ztYPJs12hM4Ydy08ut8gES.jpg)",
+    "latency_ms": 4044.31,
+    "total_tokens": 3855,
+    "embedding_tokens": 15,
+    "completion_tokens": 225
+  },
+  {
+    "id": "tenants-010",
+    "dataset": "tenants",
+    "query": "Menu apa yang paling cocok untuk saya pesan di Cibus Spesial Geprek jika saya menyukai makanan pedas namun ingin pilihan yang paling terjangkau?",
+    "answer": "Menu yang paling cocok untuk Anda pesan di Cibus Spesial Geprek adalah \"NASI TELUR BIASA\" dengan harga Rp10.000.",
+    "latency_ms": 2864.72,
+    "total_tokens": 2483,
+    "embedding_tokens": 43,
+    "completion_tokens": 117
+  },
+  {
+    "id": "news-sample-001",
+    "dataset": "news-sample",
+    "query": "Siapa penulis artikel dengan judul \"GOP's Health Care Bill Would Drive Up Unintended Pregnancies, Make Abortions Unaffordable\"?",
+    "answer": "Penulis artikel tersebut adalah Laura Bassett dan Jeffrey Young.",
+    "latency_ms": 2751.99,
+    "total_tokens": 2096,
+    "embedding_tokens": 30,
+    "completion_tokens": 76
+  },
+  {
+    "id": "news-sample-002",
+    "dataset": "news-sample",
+    "query": "Pada tanggal berapa artikel \"Candace Parker Reveals She's Married With A Baby On The Way\" dipublikasikan?",
+    "answer": "Artikel \"Candace Parker Reveals She's Married With A Baby On The Way\" dipublikasikan pada tanggal 15 Desember 2021.",
+    "latency_ms": 3458.52,
+    "total_tokens": 2082,
+    "embedding_tokens": 29,
+    "completion_tokens": 86
+  },
+  {
+    "id": "news-sample-003",
+    "dataset": "news-sample",
+    "query": "Apa deskripsi singkat dari artikel \"Americans Don't Trust Iran To Stick To A Nuclear Deal\"?",
+    "answer": "Deskripsi singkat artikel \"Americans Don't Trust Iran To Stick To A Nuclear Deal\" adalah: \"A Monmouth University poll conducted in the days leading up to the Iran nuclear agreement announced Tuesday found that\".",
+    "latency_ms": 3230.76,
+    "total_tokens": 2091,
+    "embedding_tokens": 21,
+    "completion_tokens": 97
+  },
+  {
+    "id": "news-sample-004",
+    "dataset": "news-sample",
+    "query": "Artikel mana yang ditulis oleh Dominique Mosbergen dan masuk ke kategori apa?",
+    "answer": "Artikel yang ditulis oleh Dominique Mosbergen adalah:\n\n1. [Atmospheric Carbon Dioxide at Record Rate](https://www.huffingtonpost.com/entry/atmospheric-carbon-dioxide-record-rate-pruitt_us_58c9009ce4b09e52f55492ea) - Kategori: POLITICS\n2. [Roy Moore LGBT Conspiracy and Sexual Misconduct](https://www.huffingtonpost.com/entry/roy-moore-lgbt-conspiracy-sexual-misconduct_us_5a1fc982e4b0a8581e67fddc) - Kategori: POLITICS",
+    "latency_ms": 4849.17,
+    "total_tokens": 2257,
+    "embedding_tokens": 20,
+    "completion_tokens": 186
+  },
+  {
+    "id": "news-sample-005",
+    "dataset": "news-sample",
+    "query": "Berapa jumlah artikel per kategori dalam dataset ini?",
+    "answer": "Jumlah artikel per kategori dalam dataset ini adalah sebagai berikut:\n\n- ENTERTAINMENT: 100\n- POLITICS: 100\n- STYLE & BEAUTY: 100\n- TRAVEL: 100\n- WELLNESS: 100",
+    "latency_ms": 5165.12,
+    "total_tokens": 2162,
+    "embedding_tokens": 11,
+    "completion_tokens": 102
+  },
+  {
+    "id": "news-sample-006",
+    "dataset": "news-sample",
+    "query": "Kategori apa yang paling banyak memiliki artikel tanpa nama penulis (authors kosong)?",
+    "answer": "Kategori yang paling banyak memiliki artikel tanpa nama penulis adalah \"STYLE & BEAUTY\" dengan jumlah artikel sebanyak 28.",
+    "latency_ms": 2474.9,
+    "total_tokens": 2073,
+    "embedding_tokens": 19,
+    "completion_tokens": 89
+  },
+  {
+    "id": "news-sample-007",
+    "dataset": "news-sample",
+    "query": "Artikel-artikel apa saja yang diterbitkan pada tahun 2017, dan dari kategori apa saja?",
+    "answer": "Artikel-artikel yang diterbitkan pada tahun 2017 beserta kategorinya adalah sebagai berikut:\n\n1. [GOP Health Bill Planned Parenthood](https://www.huffingtonpost.com/entry/gop-health-bill-planned-parenthood_us_58bf2664e4b054a0ea65c345) - Kategori: POLITICS\n2. [Airline Electronics Ban Safety Security Concerns](https://www.huffingtonpost.com/entry/airline-electronics-ban-safety-security-concerns_us_58d15db7e4b0be71dcf879ea) - Kategori: POLITICS\n3. [Atmospheric Carbon Dioxide Record Rate Pruitt](https://www.huffingtonpost.com/entry/atmospheric-carbon-dioxide-record-rate-pruitt_us_58c9009ce4b09e52f55492ea) - Kategori: POLITICS\n4. [A Band Called The Reagan Years Will Play Trump Inauguration](https://www.huffingtonpost.com/entry/a-band-called-the-reagan-years-will-play-trump-inauguration-to-celebrate-democratic-process_us_587dea57e4b0897228652dc6) - Kategori: ENTERTAINMENT\n5. [Zuckerberg Facebook Election Russian Fake News](https://www.huffingtonpost.com/entry/zuckerberg-facebook-election-russian-fake-news_us_5a05c339e4b0e37d2f372840) - Kategori: POLITICS\n6. [Weak Gun Control Laws Facilitate Mass Shootings](https://www.huffingtonpost.com/entry/weak-gun-control-laws-facilitate-mass-shootings_us_59d2645be4b0f58902e5ce31) - Kategori: POLITICS\n7. [Ghost in the Shell: I Am Major](https://www.huffingtonpost.com/entry/ghost-in-the-shell-i-am-major_us_58c6bc2be4b0ed71826e2c73) - Kategori: ENTERTAINMENT\n8. [Darren Woods Climate Change](https://www.huffingtonpost.com/entry/darren-woods-climate-change_us_58b48c86e4b0a8a9b7854068) - Kategori: POLITICS\n9. [Americans Russia Investigation Poll](https://www.huffingtonpost.com/entry/americans-russia-investigation-poll_us_5a2412bee4b0a02abe91cd14) - Kategori: POLITICS\n10. [Rose McGowan Warrant Drugs](https://www.huffingtonpost.com/entry/rose-mcgowan-warrant-drugs_us_59f8425ee4b09b5c2568c790) - Kategori: ENTERTAINMENT\n11. [NBC Connecticut Megyn Kelly Alex Jones](https://www.huffingtonpost.com/entry/nbc-connecticut-megyn-kelly-alex-jones_us_5946e952e4b0f15cd5bc40dc) - Kategori: POLITICS\n12. [Jerry Moran Kansas Heal Care Bill](https://www.huffingtonpost.com/entry/jerry-moran-kansas-heal-care-bill_us_595e7bede4b02e9bdb0b36b9) - Kategori: POLITICS\n13. [Too Dumb to Collude: Trump Jr's Conduct Criminal](https://www.huffingtonpost.com/entry/too-dumb-to-collude-trump-jrs-conduct-criminal_us_59675f8ae4b051f16255e61b) - Kategori: POLITICS\n14. [HBO",
+    "latency_ms": 16221.58,
+    "total_tokens": 6281,
+    "embedding_tokens": 24,
+    "completion_tokens": 853
+  },
+  {
+    "id": "news-sample-008",
+    "dataset": "news-sample",
+    "query": "Berikan artikel yang membahas terkait donald trump",
+    "answer": "Tidak ada data ditemukan untuk pertanyaan ini.",
+    "latency_ms": 3042.91,
+    "total_tokens": 4196,
+    "embedding_tokens": 12,
+    "completion_tokens": 137
+  },
+  {
+    "id": "news-sample-009",
+    "dataset": "news-sample",
+    "query": "Apakah ada artikel yang membahas kemenangan Oscar Kobe Bryant yang terasa kontroversial?",
+    "answer": "Tidak ada data ditemukan untuk pertanyaan ini.",
+    "latency_ms": 2989.95,
+    "total_tokens": 4222,
+    "embedding_tokens": 20,
+    "completion_tokens": 139
+  },
+  {
+    "id": "news-sample-010",
+    "dataset": "news-sample",
+    "query": "Kalau aku pengen baca artikel kesehatan, tapi nyarinya yang terbitnya sebelum tahun 2013, di data itu ada nggak opsinya?",
+    "answer": "Tidak ada data ditemukan untuk pertanyaan ini.",
+    "latency_ms": 1381.45,
+    "total_tokens": 1895,
+    "embedding_tokens": 38,
+    "completion_tokens": 69
+  }
+]

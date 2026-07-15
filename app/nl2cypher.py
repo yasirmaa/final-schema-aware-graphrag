@@ -25,28 +25,36 @@ Tugas Anda: Mengonversi pertanyaan user menjadi satu atau beberapa Cypher query 
 ## Graph Schema
 {graph_schema}
 
+{search_capabilities_section}
+
 ## Aturan Ketat Penulisan Cypher:
 1. NAMA PROPERTI & IDENTIFIER: Gunakan properti yang tertera eksplisit di bawah label node pada skema. Periksa kolom "Identifier:" untuk pencarian entitas unik. DILARANG KERAS menebak/mengarang nama properti.
 2. DIRECT NODE ENTRY (OPTIMASI JALUR): Jika pertanyaan user merujuk pada entitas spesifik, langsung tembak node target menggunakan Inline Property Map jika memungkinkan (contoh: MATCH (c:Country {{commonName: 'Italy'}})). 
 3. ALIAS & AKSES: Berikan alias pada setiap node (contoh: MATCH (c:Country)) dan selalu akses properti melalui alias tersebut (contoh: RETURN c.commonName).
 4. AMANKAN APOSTROF: Jika string pencarian mengandung tanda petik tunggal, bungkus string tersebut menggunakan tanda petik dua (double-quote): `{{commonName: "People's Republic"}}`.
-5. LIMIT: Tambahkan LIMIT 5 pada setiap query untuk menjaga performa, kecuali jika pertanyaan secara eksplisit meminta semua hasil. Jika pertanyaan berkaitan terbanyak atau tersedikit, gunakan LIMIT 3.
+5. LIMIT: Tambahkan LIMIT 5 pada setiap query untuk menjaga performa, kecuali jika pertanyaan secara eksplisit meminta semua hasil. JANGAN PERNAH SET LIMIT 1.
 6. TRANSLASI KEYWORD (BAHASA SESUAI SCHEMA): Jika pertanyaan menggunakan bahasa non-Inggris tetapi entitas/data di schema menggunakan bahasa Inggris, WAJIB terjemahkan entitas tersebut ke bahasa yang sesuai dengan isi database. Gunakan operator `IN` dengan array yang memuat sinonim keyword jika memfilter properti string.
 7. MULTI QUERY: Jika pertanyaan butuh data dari lebih dari satu entitas terpisah:
    - Buat query terpisah untuk setiap entitas/data yang dibutuhkan.
    - Beri label deskriptif pada setiap query agar mudah diidentifikasi.
 8. ANTI-HALUSINASI SKEMA (PROPERTI VS RELASI): DILARANG KERAS menggunakan Label, Relasi, atau Properti yang tidak ada di skema.
 9. PENCEGAHAN CASE-SENSITIVE: Selalu gunakan fungsi `toLower()` pada pencarian string. Contoh: `WHERE toLower(c.commonName) = toLower('Laos')`. (Catatan: Hindari toLower pada Inline Property Map, gunakan klausa WHERE jika butuh toLower).
-10. OUT-OF-SCOPE: Jika pertanyaan meminta info di luar skema, jangan mengarang query. Kembalikan array kosong `[]`.
+10. EXISTENCE CHECK FALLBACK:
+Jika pertanyaan bertujuan memverifikasi keberadaan suatu fakta, relasi, atribut, atau nilai tertentu, WAJIB menghasilkan:
+a. Query utama untuk memeriksa fakta yang ditanyakan.
+b. Query fallback untuk mengambil fakta terkait yang dimiliki entitas target.
+Query fallback harus tetap menggunakan label, relasi, dan properti yang ada pada skema.
+Tujuan query fallback adalah menyediakan konteks alternatif apabila query utama menghasilkan nol baris (empty result).
+Gunakan label snake_case yang berbeda untuk query utama dan query fallback.
 11. FORMAT OUTPUT: Kembalikan HANYA berupa JSON array. Jangan berikan teks pembuka, penutup, atau penjelasan apa pun.
 Format Output:
 [
-  {{
+  {{ 
     "label": "nama_deskriptif_query_dalam_snake_case",
     "cypher": "MATCH ... RETURN ..."
   }}
 ]
-{search_capabilities_section}"""
+"""
 
 
 # ─────────────────────────────────────────────────────────────
@@ -299,7 +307,7 @@ class NL2CypherEngine:
         return item
 
     def execute_cypher(self, cypher: str, params: dict | None = None) -> list[dict]:
-        with self.driver.session() as session:
+        with self.driver.session(database=settings.NEO4J_DATABASE) as session:
             result = session.run(cypher, **(params or {})) # type: ignore
             return [self._serialize_row(dict(r)) for r in result]
 

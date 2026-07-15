@@ -90,9 +90,9 @@ def extract_eval_records(test_result_path: str, output_path: str | None = None) 
 if __name__ == "__main__":
 
     files = [
-        "results/20260608_104341_af99a18b.json",
-        "results/20260608_105314_0f97e78e.json",
-        "results/20260608_110155_516f6709.json",
+        "results/20260622_123555_edaec8f5.json",
+        "results/20260622_012326_49d1a96e.json",
+        "results/20260622_014909_d54a3e0a.json",
     ]
 
     all_rows = []
